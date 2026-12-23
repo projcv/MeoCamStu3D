@@ -35,7 +35,7 @@ function renderStatusPage(): string {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Méo Cam Studio — Trạng thái M3a</title>
+  <title>Méo Cam Studio — Trạng thái M3b</title>
   <style>
     :root {
       --bg: #EEF0F3;
@@ -138,13 +138,13 @@ function renderStatusPage(): string {
   <div class="wrap">
     <header>
       <div class="brand"><span class="dot"></span>Méo Cam Studio</div>
-      <span class="tag">M3a — Character Rig &amp; Character Sheet</span>
+      <span class="tag">M3b — Playwright Engine &amp; Cartoon-3D MP4</span>
     </header>
 
     <div class="panel" style="margin-bottom: 16px;">
       <h2>Trạng thái hiện tại</h2>
-      <p><strong>M0, M1 và M2 đã hoàn thành</strong>. Dự án đang ở <strong>Milestone M3a</strong> (khung nhân vật 3D <code>meo</code> &amp; <code>ban</code> kèm bảng duyệt 3 góc × 5 cảm xúc + chớp mắt &amp; khẩu hình nói qua <code>pnpm studio:charsheet</code>). Giao diện biên tập đầy đủ sẽ dựng ở <strong>M5</strong> theo <code>PLAN.md</code>.</p>
-      <p>Lệnh kiểm chứng M3a trên Windows PowerShell: <code>powershell -NoProfile -ExecutionPolicy Bypass -File ".\\scripts\\windows\\m3a-check.ps1"</code></p>
+      <p><strong>M0, M1, M2 đã hoàn thành</strong>; đã nâng cấp nhân vật 2D-trong-3D (sửa lỗi nháy mắt &amp; mắt góc 3/4) và hoàn thiện <strong>Milestone M3b</strong> (engine render Playwright theo chunk 300 khung hình, 2 bối cảnh 3 lớp, 3 góc máy, phụ đề tiếng Việt Be Vietnam Pro, xuất MP4 30 giây qua <code>pnpm studio:render</code>). Giao diện biên tập đầy đủ sẽ dựng ở <strong>M5</strong> theo <code>PLAN.md</code>.</p>
+      <p>Lệnh kiểm chứng M3b trên Windows PowerShell: <code>powershell -NoProfile -ExecutionPolicy Bypass -File ".\\scripts\\windows\\m3b-check.ps1"</code></p>
     </div>
 
     <div class="grid">
@@ -173,7 +173,7 @@ const host = "0.0.0.0";
 const server = http.createServer((req, res) => {
   if (req.url === "/health") {
     res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify({ ok: true, milestone: "M3a" }));
+    res.end(JSON.stringify({ ok: true, milestone: "M3b" }));
     return;
   }
 

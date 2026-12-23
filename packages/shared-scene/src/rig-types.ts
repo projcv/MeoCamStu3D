@@ -19,6 +19,7 @@ export interface CharacterPoseOptions {
 export interface FaceGeometryInspection {
   ok: boolean;
   faceAttachedToHead: boolean;
+  hasProtrudingEyeMeshes: boolean;
   allFeaturesFacingCamera: boolean;
   featuresInFront: {
     leftEye: boolean;
@@ -47,33 +48,23 @@ export interface CharacterRigController {
     allowedAngles: ViewingAngleId[];
   };
   root: THREE.Group;
+  faceState: {
+    emotion: string;
+    blink: number;
+    mouthOpen: number;
+    lookX: number;
+    lookY: number;
+    faceMode: string;
+  };
   parts: {
     bodyGroup: THREE.Group;
     torsoGroup: THREE.Group;
     headGroup: THREE.Group;
+    headMesh: THREE.Mesh;
+    hatGroup: THREE.Group;
     leftEar: THREE.Group;
     rightEar: THREE.Group;
-    muzzleGroup: THREE.Group;
-    leftEye: {
-      group: THREE.Group;
-      upperLidPivot: THREE.Group;
-      lowerLidPivot: THREE.Group;
-      anchor: THREE.Object3D;
-    };
-    rightEye: {
-      group: THREE.Group;
-      upperLidPivot: THREE.Group;
-      lowerLidPivot: THREE.Group;
-      anchor: THREE.Object3D;
-    };
-    leftBrow: THREE.Mesh;
-    rightBrow: THREE.Mesh;
-    nose: THREE.Mesh;
-    mouthGroup: THREE.Group;
-    openMouthGroup: THREE.Group;
-    closedLipGroup: THREE.Group;
-    mouthCavity: THREE.Mesh;
-    tongue: THREE.Mesh;
+    lightbulbGroup: THREE.Group;
     leftArm: THREE.Group;
     rightArm: THREE.Group;
     leftLeg: THREE.Group;

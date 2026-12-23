@@ -18,3 +18,9 @@ export {
   lerp,
   smoothstep,
 } from "./browser/easing.mjs";
+export {
+  DEFAULT_CAPTION_STYLE,
+  drawCaptionsOnCanvas,
+  layoutCaptionsForFrame,
+  paginateCaptionWords,
+} from "./browser/captions.mjs";

@@ -7,6 +7,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@fontsource/be-vietnam-pro": "5.3.1",
     "@meocam/schema": "workspace:*",
     "three": "0.188.0"
   }

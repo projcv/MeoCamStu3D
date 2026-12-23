@@ -7,6 +7,10 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@meocam/schema": "workspace:*"
+    "@meocam/parser": "workspace:*",
+    "@meocam/pipeline": "workspace:*",
+    "@meocam/schema": "workspace:*",
+    "@meocam/shared-scene": "workspace:*",
+    "playwright": "1.66.1"
   }
 }

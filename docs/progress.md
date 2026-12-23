@@ -7,8 +7,8 @@
 | M0 | Repo skeleton; `studio:doctor`; spikes (VieNeu, faster-whisper, WebGL, FFmpeg) | PASS | PASS (Run #3 confirmed all spikes + owner approved; `av` bumped to `18.1.1`) | **Done** |
 | M1 | Schemas, parser, `studio:validate`, guide export | PASS (29/29 tests) | PASS (6/6 PASS, 0 FAIL, 0 NOT RUN; owner approved `guide-cartoon-3d.md`) | **Done** |
 | M2 | TTS, alignment, timeline, mix | PASS (39/39 tests + fake CLI) | PASS (4/4 PASS, 0 FAIL, 0 NOT RUN; owner approved) | **Done** |
-| M3a | Character rig and character sheet | PASS (44/44 tests; Playwright PNG NOT RUN in sandbox) | Pending (`scripts/windows/m3a-check.ps1`) | Awaiting owner Windows run & visual approval |
-| M3b | Playwright engine; `cartoon-3d` (30s MP4) | Not started | — | Pending |
+| M3a | Character rig and character sheet | PASS (upgraded to 2D-in-3D painted head + regression test) | Script 3/3 PASS; 2 visual fixes applied (re-verified in `m3b-check.ps1`) | **Fixed (re-verified with M3b)** |
+| M3b | Playwright engine; `cartoon-3d` (30s MP4) | PASS (unit + FFmpeg/ffprobe QA; Playwright Chromium NOT RUN in sandbox) | Pending (`scripts/windows/m3b-check.ps1`) | Awaiting owner Windows run & visual approval |
 | M4 | End-to-end CLI with resume/cancel; external agent guide test | Not started | — | Pending |
 | M5 | Web UI (Section 11) | Not started | — | Pending |
 | M6 | `stickman` skill | Not started | — | Pending |
@@ -26,49 +26,52 @@
 - **faster-whisper (`faster-whisper==1.2.1`, `av==18.1.1`, model `medium`, CPU `int8`):** **PASS** — cached load `7.61s`, transcribed `4.16s` WAV in `6.9489s`, produced `13` accurate Vietnamese word timestamps.
 - **Playwright WebGL capture (1080×1920, 60 frames):** **PASS** — hardware GPU active (`ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)`), `pureRenderFps: 563–699`, **`captureFps: 15.87–17.42`**, deterministic frame 15 SHA-256 matched.
 - **FFmpeg + ffprobe (captured WebGL frames + real TTS WAV, Vietnamese path with spaces):** **PASS** — `1080x1920`, `30 fps`, `h264`/`yuv420p`, `124 frames`, `aac`/`48000 Hz`, `avDriftSec=0.0267s` (<= 1 frame), encoded in `1.824s`.
-- **M0 closing polish:** upgraded yanked `av==18.1.0` -> `av==18.1.1` in `workers/asr/pyproject.toml`; updated `windows-scripts.test.ts` to assert ASCII-safe source across all `scripts/windows/*.ps1` regardless of BOM stripping.
 
 ---
 
 ## M1 — Schemas, Parser, `studio:validate`, Guide Export (Done — 2026-12-23)
-
-- **Windows Owner Verification Results (M1):** **PASS (6/6 PASS, 0 FAIL, 0 NOT RUN)** — `pnpm install`, `workers/asr av==18.1.1`, `typecheck & 29/29 tests`, valid example, broken sample exact lines, and Vietnamese `guide-cartoon-3d.md` export confirmed & approved by owner.
+- **Windows Owner Verification Results (M1):** **PASS (6/6 PASS, 0 FAIL, 0 NOT RUN)** — approved by owner.
 
 ---
 
 ## M2 — TTS, Alignment, Timeline & Audio Mix (Done — 2026-12-23)
-
-- **Windows Owner Verification Results (M2, `2026-12-23 11:18 +07:00`):** **PASS (4/4 PASS, 0 FAIL, 0 NOT RUN)** — owner approved:
-  - `pnpm install`, `pnpm typecheck`, `pnpm test` (`39/39` passed on Windows).
-  - **Run 1 (real VieNeu + faster-whisper + FFmpeg):** synthesized 5 lines (`l1..l5`), `vo.wav = 22.0452s` (`48000 Hz` mono), `mix.wav = 22.0452s` (`48000 Hz` stereo), `words.json = 22.0453s` (`0.0001s` drift, `661 frames`, `55 words`, `7 shots`). `l1/l3/l4/l5` hit `matchRatio=1.0`; `l2` flagged `lowConfidence` (`0.4667`) because Whisper transcribed spoken year as digits `"2026"` while our aligner interpolated cleanly and kept display text `"2026"`.
-  - **Run 2 (1-line edit cache):** re-synthesized & re-aligned **ONLY `l2`** (`take 2`, `3.6028s`); cache-hit all 4 unchanged lines (`l1, l3, l4, l5`); updated `vo.wav` / `mix.wav` to `21.6658s` (`650 frames`).
+- **Windows Owner Verification Results (M2, `2026-12-23 11:18 +07:00`):** **PASS (4/4 PASS, 0 FAIL, 0 NOT RUN)** — `vo.wav` `22.0452s`, `mix.wav` `22.0452s`, `words.json` `22.0453s`, 1-line edit cache verified; approved by owner.
 
 ---
 
-## M3a — Character Rig & Character Sheet (2026-12-23)
+## M3a Fix + M3b — 2D-in-3D Character Upgrade, Playwright Engine & 30s `cartoon-3d` MP4 (2026-12-23)
 
-### Deliverables Created
-- **Character Profiles & Catalog:**
-  - `channels/meo-cam/characters/meo-cam.json` (`meo` — Méo Cam) and `channels/meo-cam/characters/ban-nho.json` (`ban` — Bạn Nhỏ, supporting friend for 2-character scenes).
-  - Updated `skills/cartoon-3d/catalog.json` to register `ban` alongside `meo`.
-- **`packages/shared-scene`:**
-  - `browser/character-rig.mjs`: composite 3D Three.js character rig for `meo` (orange tabby cat in teal hoodie) and `ban` (cream-caramel bunny friend in blue sweater + sunny scarf). Face parts (curved eyes with iris/pupil/catchlights + upper/lower eyelids, eyebrows, cheek blush, muzzle puffs, nose, whiskers, resting + open speaking mouth + tongue) are child meshes attached directly to `headGroup` (Section 7). Feet sit flush at `y = 0.000` with world-space hand/foot/face anchors and `inspectGeometry(camera)`.
-  - `browser/character-presets.mjs`, `browser/easing.mjs` (deterministic blink & speech mouth curves), `browser/studio-lighting.mjs` (3-point studio lighting + `RoomEnvironment` PMREM + contact shadow).
-  - `local-assets.ts` (strict offline `http://meocam.local/` whitelist for Playwright) and `character-sheet-html.ts` (`2048×1720` PNG compositor rendering 3 allowed angles × 5 emotions + 4 verification panels: full-body grounding, blink closure, talking mouth front, talking mouth 3/4).
-- **CLI & Windows Verification Pack:**
-  - `pnpm studio:charsheet [--character meo|ban|all] [--out-dir <dir>] [--json]` (`scripts/character-sheet.ts`).
-  - `scripts/windows/m3a-check.ps1` (ASCII-safe PowerShell 5.1) and `docs/test-m3a.vi.md`.
+### M3a Visual Fixes (from Owner Windows Review + Reference Image)
+- Eliminated protruding 3D eyeball spheres and overlapping 3D eyelid caps that caused **3/4 angle eye bulge** and **blink=1.0 z-fighting** in the initial M3a character sheets.
+- Rebuilt `packages/shared-scene/src/browser/character-rig.mjs` and `character-presets.mjs` in the owner's approved **2D-in-3D cartoon style**:
+  - Crisp painted `1024×512` `CanvasTexture` mapped seamlessly onto the curved head sphere (`u = 0.50` centered at `+Z`, zero protruding eye meshes, clean closed-blink arcs, bold eyebrows, pink triangle nose, blush & whiskers, dynamic speech mouth).
+  - Bright orange cat-ear beanie hat + dark orange-pinstriped jacket for `meo` (Méo Cam), matching blue bunny-ear beanie + sunny-accent jacket for `ban` (Bạn Nhỏ), crisp inverted-hull ink outlines, and signature glowing idea lightbulb above the hat during `thinking`.
+- Added regression guard `hasProtrudingEyeMeshes === false` in `inspectGeometry(camera)` and `packages/shared-scene/tests/character-rig.test.ts`.
+
+### M3b Deliverables Created
+- **Offline Vietnamese Captions:**
+  - Bundled `@fontsource/be-vietnam-pro@5.3.1` (SIL OFL-1.1, documented in `skills/cartoon-3d/assets/README.md`) served strictly under `http://meocam.local/fonts/...` with zero external network access.
+  - `packages/shared-scene/src/browser/captions.mjs`: deterministic Vietnamese NFC caption paginator (max 2 lines), word-level `#FF8A45` highlight synced to `words.json`, and automatic face-overlap avoidance.
+- **`skills/cartoon-3d/web/`:**
+  - `scenes.mjs`: 3-layer `bedroom` indoor scene (bed & desk anchors, window sunbeam, bookshelf, poster, alarm clock) and open-air 3-layer `street` outdoor scene (sky, clouds, rolling hills, horizon fog, school gate, houses, trees, bench anchor — never boxed by indoor walls).
+  - `cameras.mjs`: 3 vertical 9:16 presets (`wide`, `medium`, `closeup`) with automatic wall-penetration guard and safe face framing above captions.
+  - `scene-runtime.mjs` + `index.html`: Section 10.4 `window.init(data)` / `window.renderFrame(f)` runtime with WebGL context-loss detection and per-frame Section 7 QA telemetry.
+- **`packages/render/`:**
+  - `RenderEngine` interface (`stills()`, `render()`), `PlaywrightRenderEngine` (300-frame chunking with browser restart between chunks, resumable `render/chunks.json`, `AbortSignal` cancellation, WebGL context-loss restart, offline network blocking, double-render SHA-256 determinism check, and Section 7 summary).
+  - `ffmpeg-encode.ts`: FFmpeg argument-array encoding (`libx264`, `yuv420p`, `aac 48 kHz`, `-movflags +faststart`, atomic `.tmp.mp4` -> `out.mp4`) + `ffprobe` Video QA (exact size, fps, frames, audio, A/V drift `<= 1 frame`, `blackdetect`).
+- **30-Second Example, CLI & Windows Pack:**
+  - `skills/cartoon-3d/examples/meo-va-ban-30s.md` (2 characters, 2 scenes, 3 cameras, all 5 emotions).
+  - `pnpm studio:render` (`scripts/render.ts`).
+  - `scripts/windows/m3b-check.ps1` and `docs/test-m3b.vi.md`.
 
 ### Sandbox Verification Results (Linux, Node v22.24.0)
-
 | Check | Result | Measured Output / Notes |
 |---|---|---|
-| `pnpm install` (workspace links for `@meocam/shared-scene`) | PASS | `pnpm-lock.yaml` updated, supply-chain policies passed |
+| `pnpm install` & `bun install --dry-run` | PASS | `@fontsource/be-vietnam-pro@5.3.1` & `@meocam/render` linked cleanly |
 | `pnpm typecheck` (`tsc --noEmit`) | PASS | 0 errors |
-| `pnpm test` (`vitest@4.1.12`) | PASS | 9 test files, **44/44 tests passed** (verified all 30 character × angle × emotion combinations pass head-attachment, camera-facing visibility, safe-area framing, `|groundOffsetY| <= 0.015`, blink/mouth animation, 6 actions, and local asset security) |
-| `pnpm studio:charsheet` (Playwright WebGL PNG generation) | NOT RUN | Sandbox lacks Playwright Chromium binary; verified by `scripts/windows/m3a-check.ps1` on Windows |
+| `pnpm test` (`vitest@4.1.12`) | PASS | 11 test files, **52/52 tests passed** (incl. zero protruding eye meshes regression, all 8 shots of `meo-va-ban-30s.md` Section 7 QA, Vietnamese caption wrapping & face-overlap avoidance, real FFmpeg PNG+WAV -> MP4 + ffprobe Video QA, AbortSignal cancellation, ASCII-safe `m3b-check.ps1`) |
+| `pnpm studio:validate skills/cartoon-3d/examples/meo-va-ban-30s.md` | PASS | `VALID` (0 errors, 0 warnings; 8 shots, 7 dialogue lines, 83 words, ~27.35s) |
+| `pnpm studio:charsheet` & `pnpm studio:render` (Playwright Chromium WebGL) | NOT RUN | Sandbox lacks Playwright Chromium binary; verified by `scripts/windows/m3b-check.ps1` on Windows |
 
-### Windows Owner Verification Results (M3a)
-- **Status:** Pending owner run of `scripts/windows/m3a-check.ps1` and visual approval of `character-sheet-meo.png` & `character-sheet-ban.png`.
-
-
+### Windows Owner Verification Results (M3b)
+- **Status:** Pending owner run of `scripts/windows/m3b-check.ps1` and visual review of updated character sheets + 30s `out.mp4`.

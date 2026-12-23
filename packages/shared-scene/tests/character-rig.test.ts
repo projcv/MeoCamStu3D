@@ -18,21 +18,23 @@ const workspaceRoot = path.resolve(__dirname, "..", "..", "..");
 
 function makeBustCamera(yawRad: number, species: string): THREE.PerspectiveCamera {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
-  const targetY = species === "bunny" ? 1.70 : 1.60;
-  const dist = species === "bunny" ? 3.35 : 2.85;
+  const targetY = species === "bunny" ? 1.74 : 1.65;
+  const dist = species === "bunny" ? 3.55 : 3.12;
   camera.position.set(Math.sin(yawRad) * dist, targetY + 0.04, Math.cos(yawRad) * dist);
   camera.lookAt(0, targetY, 0);
   camera.updateMatrixWorld(true);
   return camera;
 }
 
-describe("packages/shared-scene — 3D character rig & Section 7 invariants", () => {
-  it("attaches all face parts to headGroup, grounds feet at y=0, and passes face-bounds checks across EVERY allowedAngle × emotion for both meo and ban", () => {
+describe("packages/shared-scene — 2D-in-3D character rig & Section 7 invariants", () => {
+  it("paints facial features directly onto head skin (zero protruding 3D eye meshes / eyelid z-fighting) and passes Section 7 across EVERY allowedAngle × emotion", () => {
     for (const charId of Object.keys(CHARACTER_PRESETS)) {
       const preset = CHARACTER_PRESETS[charId]!;
       const rig = createCharacterRig(charId, { disableTextures: true });
 
       try {
+        expect(rig.faceState.faceMode).toBe("painted-head-texture");
+
         for (const angleId of preset.allowedAngles) {
           const yaw = ANGLE_PRESETS[angleId].cameraYawRad;
           const camera = makeBustCamera(yaw, preset.species);
@@ -42,6 +44,8 @@ describe("packages/shared-scene — 3D character rig & Section 7 invariants", ()
             const report = rig.inspectGeometry(camera);
 
             expect(report.faceAttachedToHead, `${charId} ${angleId} ${emotion} head attachment`).toBe(true);
+            // Regression guard: eliminates 3/4 eye bulge & blink eyelid z-fighting reported in M3a Windows review
+            expect(report.hasProtrudingEyeMeshes, `${charId} ${angleId} ${emotion} zero protruding eye meshes`).toBe(false);
             expect(report.allFeaturesFacingCamera, `${charId} ${angleId} ${emotion} facing camera`).toBe(true);
             expect(report.insideSafeArea, `${charId} ${angleId} ${emotion} safe area`).toBe(true);
             expect(report.ok, `${charId} ${angleId} ${emotion} overall`).toBe(true);
@@ -54,20 +58,31 @@ describe("packages/shared-scene — 3D character rig & Section 7 invariants", ()
     }
   });
 
-  it("closes eyelids smoothly on blink and opens mouth cavity + tongue smoothly on speech mouthOpen", () => {
+  it("updates painted facial blink, speech mouth, sleep closure, and thinking lightbulb deterministically", () => {
     const rig = createCharacterRig("meo", { disableTextures: true });
     try {
-      rig.setPose({ emotion: "calm", blink: 0, mouthOpen: 0 });
-      const openUpperRot = rig.parts.leftEye.upperLidPivot.rotation.x;
-      expect(rig.parts.openMouthGroup.visible).toBe(false);
+      rig.setPose({ emotion: "calm", action: "idle", blink: 0, mouthOpen: 0 });
+      expect(rig.faceState.blink).toBe(0);
+      expect(rig.faceState.mouthOpen).toBe(0);
+      expect(rig.parts.lightbulbGroup.visible).toBe(false);
 
-      rig.setPose({ emotion: "calm", blink: 1, mouthOpen: 0 });
-      const closedUpperRot = rig.parts.leftEye.upperLidPivot.rotation.x;
-      expect(closedUpperRot).toBeGreaterThan(openUpperRot + 0.5);
+      // Full blink = 1.0 updates painted closed-eye arc with zero 3D lid overlap
+      rig.setPose({ emotion: "calm", action: "idle", blink: 1.0, mouthOpen: 0 });
+      expect(rig.faceState.blink).toBe(1);
 
-      rig.setPose({ emotion: "calm", blink: 0, mouthOpen: 0.75 });
-      expect(rig.parts.openMouthGroup.visible).toBe(true);
-      expect(rig.parts.openMouthGroup.scale.y).toBeGreaterThan(0.7);
+      // Sleep action forces blink = 1.0 even when blink parameter is 0
+      rig.setPose({ emotion: "calm", action: "sleep", blink: 0, mouthOpen: 0 });
+      expect(rig.faceState.blink).toBe(1);
+
+      // Speech mouthOpen drives painted mouth opening
+      rig.setPose({ emotion: "happy", action: "talk", blink: 0, mouthOpen: 0.75 });
+      expect(rig.faceState.mouthOpen).toBeCloseTo(0.75, 4);
+      expect(rig.parts.lightbulbGroup.visible).toBe(false);
+
+      // Thinking emotion displays the signature idea lightbulb above beanie hat
+      rig.setPose({ emotion: "thinking", action: "idle", blink: 0, mouthOpen: 0 });
+      expect(rig.parts.lightbulbGroup.visible).toBe(true);
+      expect(rig.faceState.lookX).toBeGreaterThan(0);
     } finally {
       rig.dispose();
     }
@@ -93,7 +108,6 @@ describe("packages/shared-scene — 3D character rig & Section 7 invariants", ()
         expect(handPos2.distanceTo(handPos1)).toBeLessThan(1e-6);
 
         if (action === "wave") {
-          // Right hand raised above shoulder when waving
           expect(handPos1.y).toBeGreaterThan(1.0);
         }
         if (action === "idle") {
@@ -107,7 +121,6 @@ describe("packages/shared-scene — 3D character rig & Section 7 invariants", ()
 
   it("computes deterministic blink and speech mouth curves solely from timeSec", () => {
     expect(deterministicBlink(0)).toBe(0);
-    // Peak of blink around 3.4 - 0.12 - 0.08 = 3.20s
     expect(deterministicBlink(3.2)).toBeGreaterThan(0.9);
     expect(deterministicBlink(3.2)).toBe(deterministicBlink(3.2));
 

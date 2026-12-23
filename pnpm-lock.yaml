@@ -185,12 +185,18 @@ importers:
 
   .:
     devDependencies:
+      '@fontsource/be-vietnam-pro':
+        specifier: 5.3.1
+        version: 5.3.1
       '@meocam/parser':
         specifier: workspace:*
         version: link:packages/parser
       '@meocam/pipeline':
         specifier: workspace:*
         version: link:packages/pipeline
+      '@meocam/render':
+        specifier: workspace:*
+        version: link:packages/render
       '@meocam/schema':
         specifier: workspace:*
         version: link:packages/schema
@@ -294,9 +300,21 @@ importers:
 
   packages/render:
     dependencies:
+      '@meocam/parser':
+        specifier: workspace:*
+        version: link:../parser
+      '@meocam/pipeline':
+        specifier: workspace:*
+        version: link:../pipeline
       '@meocam/schema':
         specifier: workspace:*
         version: link:../schema
+      '@meocam/shared-scene':
+        specifier: workspace:*
+        version: link:../shared-scene
+      playwright:
+        specifier: 1.66.1
+        version: 1.66.1
 
   packages/schema:
     dependencies:
@@ -306,6 +324,9 @@ importers:
 
   packages/shared-scene:
     dependencies:
+      '@fontsource/be-vietnam-pro':
+        specifier: 5.3.1
+        version: 5.3.1
       '@meocam/schema':
         specifier: workspace:*
         version: link:../schema
@@ -512,6 +533,9 @@ packages:
 
   '@fastify/static@11.0.0':
     resolution: {integrity: sha512-QCa8K1wesN35bBXnI0zmXJWjUoisrTtiaXJpbGBUjWH6vATzQ9B0Z4GVjmoF08N7CtLHAOvUWzpUqxrFIJBuMQ==}
+
+  '@fontsource/be-vietnam-pro@5.3.1':
+    resolution: {integrity: sha512-IRgg84p2LEwImHh9JfPUdBPouFkanusHC5ADv9wabs3jhjwkOmCQuihK1SIksvgTcuP31fttcKV6ghbICE5uvw==}
 
   '@isaacs/nonrecursive-glob-match@1.1.9':
     resolution: {integrity: sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==}
@@ -1640,6 +1664,8 @@ snapshots:
       fastify-plugin: 6.0.1
       fastq: 1.20.5
       glob: 14.0.9
+
+  '@fontsource/be-vietnam-pro@5.3.1': {}
 
   '@isaacs/nonrecursive-glob-match@1.1.9': {}
 

@@ -18,6 +18,7 @@
     "studio:guide": "tsx scripts/guide.ts",
     "studio:audio": "tsx scripts/audio.ts",
     "studio:charsheet": "tsx scripts/character-sheet.ts",
+    "studio:render": "tsx scripts/render.ts",
     "spike:webgl": "tsx scripts/spikes/webgl-spike.ts",
     "spike:ffmpeg": "tsx scripts/spikes/ffmpeg-spike.ts",
     "typecheck": "tsc --noEmit",
@@ -27,8 +28,10 @@
     "build": "tsc --noEmit"
   },
   "devDependencies": {
+    "@fontsource/be-vietnam-pro": "5.3.1",
     "@meocam/parser": "workspace:*",
     "@meocam/pipeline": "workspace:*",
+    "@meocam/render": "workspace:*",
     "@meocam/schema": "workspace:*",
     "@meocam/shared-scene": "workspace:*",
     "@meocam/timeline": "workspace:*",
