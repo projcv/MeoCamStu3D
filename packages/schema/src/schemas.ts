@@ -262,3 +262,90 @@ export const ParsedProjectBundleSchema = z.object({
 });
 
 export type ParsedProjectBundle = z.infer<typeof ParsedProjectBundleSchema>;
+
+// --- M2: Audio, Alignment & Timeline ---
+
+export const WavQualityMetricsSchema = z.object({
+  durationSec: z.number().nonnegative(),
+  sampleRate: z.number().int().positive(),
+  channels: z.number().int().positive(),
+  sampleWidth: z.number().int().positive(),
+  rms: z.number().nullable(),
+  peak: z.number().nullable(),
+  isSilent: z.boolean(),
+  isClipped: z.boolean(),
+});
+
+export type WavQualityMetrics = z.infer<typeof WavQualityMetricsSchema>;
+
+export const AlignedWordSchema = z.object({
+  lineId: z.string().regex(/^l\d+$/),
+  wordIndex: z.number().int().nonnegative(),
+  text: z.string().min(1),
+  startSec: z.number().nonnegative(),
+  endSec: z.number().nonnegative(),
+  startFrame: z.number().int().nonnegative(),
+  endFrame: z.number().int().nonnegative(),
+  interpolated: z.boolean(),
+  confidence: z.number().min(0).max(1),
+});
+
+export type AlignedWord = z.infer<typeof AlignedWordSchema>;
+
+export const LineAlignmentSchema = z.object({
+  lineId: z.string().regex(/^l\d+$/),
+  speaker: z.string().min(1),
+  text: z.string().min(1),
+  spokenText: z.string().min(1),
+  wavFile: z.string().min(1),
+  startSec: z.number().nonnegative(),
+  endSec: z.number().nonnegative(),
+  durationSec: z.number().positive(),
+  matchRatio: z.number().min(0).max(1),
+  lowConfidence: z.boolean(),
+  words: z.array(AlignedWordSchema),
+});
+
+export type LineAlignment = z.infer<typeof LineAlignmentSchema>;
+
+export const TimelineEventSchema = z.object({
+  line: z.string().regex(/^l\d+$/),
+  word: z.number().int().nonnegative(),
+  type: z.enum(["sfx", "emotion", "action"]),
+  id: z.string().min(1),
+  targetActor: z.string().min(1).optional(),
+  timeSec: z.number().nonnegative(),
+  frame: z.number().int().nonnegative(),
+});
+
+export type TimelineEvent = z.infer<typeof TimelineEventSchema>;
+
+export const TimelineShotSchema = z.object({
+  id: z.string().regex(/^s\d+$/),
+  title: z.string().min(1),
+  scene: z.string().min(1),
+  camera: z.string().min(1),
+  actors: z.array(ShotActorSchema),
+  startSec: z.number().nonnegative(),
+  endSec: z.number().nonnegative(),
+  durationSec: z.number().positive(),
+  startFrame: z.number().int().nonnegative(),
+  endFrame: z.number().int().nonnegative(),
+  events: z.array(TimelineEventSchema),
+});
+
+export type TimelineShot = z.infer<typeof TimelineShotSchema>;
+
+export const WordsJsonSchema = z.object({
+  schemaVersion: z.literal(SCHEMA_VERSION),
+  fps: z.number().int().positive(),
+  pauseSec: z.number().nonnegative(),
+  totalDurationSec: z.number().positive(),
+  totalFrames: z.number().int().positive(),
+  lines: z.array(LineAlignmentSchema),
+  words: z.array(AlignedWordSchema),
+  shots: z.array(TimelineShotSchema),
+});
+
+export type WordsJson = z.infer<typeof WordsJsonSchema>;
+

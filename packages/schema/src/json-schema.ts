@@ -10,6 +10,7 @@ import {
   ShotsJsonSchema,
   SkillCatalogSchema,
   SkillManifestSchema,
+  WordsJsonSchema,
 } from "./schemas.ts";
 
 export type JsonSchemaMap = Record<string, Record<string, unknown>>;
@@ -29,5 +30,6 @@ export function exportAllJsonSchemas(): JsonSchemaMap {
     "say.schema.json": z.toJSONSchema(SayJsonSchema) as Record<string, unknown>,
     "shots.schema.json": z.toJSONSchema(ShotsJsonSchema) as Record<string, unknown>,
     "job.schema.json": z.toJSONSchema(JobJsonSchema) as Record<string, unknown>,
+    "words.schema.json": z.toJSONSchema(WordsJsonSchema) as Record<string, unknown>,
   };
 }

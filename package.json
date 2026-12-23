@@ -12,6 +12,7 @@
     "studio:doctor": "tsx scripts/doctor.ts",
     "studio:validate": "tsx scripts/validate.ts",
     "studio:guide": "tsx scripts/guide.ts",
+    "studio:audio": "tsx scripts/audio.ts",
     "spike:webgl": "tsx scripts/spikes/webgl-spike.ts",
     "spike:ffmpeg": "tsx scripts/spikes/ffmpeg-spike.ts",
     "typecheck": "tsc --noEmit",
@@ -22,7 +23,9 @@
   },
   "devDependencies": {
     "@meocam/parser": "workspace:*",
+    "@meocam/pipeline": "workspace:*",
     "@meocam/schema": "workspace:*",
+    "@meocam/timeline": "workspace:*",
     "@types/node": "26.6.12",
     "@types/three": "0.188.0",
     "playwright": "1.66.1",

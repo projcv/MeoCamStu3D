@@ -188,9 +188,15 @@ importers:
       '@meocam/parser':
         specifier: workspace:*
         version: link:packages/parser
+      '@meocam/pipeline':
+        specifier: workspace:*
+        version: link:packages/pipeline
       '@meocam/schema':
         specifier: workspace:*
         version: link:packages/schema
+      '@meocam/timeline':
+        specifier: workspace:*
+        version: link:packages/timeline
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
@@ -273,9 +279,15 @@ importers:
 
   packages/pipeline:
     dependencies:
+      '@meocam/parser':
+        specifier: workspace:*
+        version: link:../parser
       '@meocam/schema':
         specifier: workspace:*
         version: link:../schema
+      '@meocam/timeline':
+        specifier: workspace:*
+        version: link:../timeline
 
   packages/render:
     dependencies:

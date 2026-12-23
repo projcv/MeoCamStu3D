@@ -5,8 +5,8 @@
 | Milestone | Scope | Sandbox Status | Windows Owner Verification | Overall Status |
 |---|---|---|---|---|
 | M0 | Repo skeleton; `studio:doctor`; spikes (VieNeu, faster-whisper, WebGL, FFmpeg) | PASS | PASS (Run #3 confirmed all spikes + owner approved; `av` bumped to `18.1.1`) | **Done** |
-| M1 | Schemas, parser, `studio:validate`, guide export | PASS (29/29 tests) | Pending (`scripts/windows/m1-check.ps1`) | Awaiting owner Windows run & approval |
-| M2 | TTS, alignment, timeline, mix | Not started | — | Pending |
+| M1 | Schemas, parser, `studio:validate`, guide export | PASS (29/29 tests) | PASS (6/6 PASS, 0 FAIL, 0 NOT RUN; owner approved `guide-cartoon-3d.md`) | **Done** |
+| M2 | TTS, alignment, timeline, mix | PASS (39/39 tests + fake CLI) | Pending (`scripts/windows/m2-check.ps1`) | Awaiting owner Windows run & approval |
 | M3a | Character rig and character sheet | Not started | — | Pending |
 | M3b | Playwright engine; `cartoon-3d` (30s MP4) | Not started | — | Pending |
 | M4 | End-to-end CLI with resume/cancel; external agent guide test | Not started | — | Pending |
@@ -30,37 +30,45 @@
 
 ---
 
-## M1 — Schemas, Parser, `studio:validate`, Guide Export (2026-12-23)
+## M1 — Schemas, Parser, `studio:validate`, Guide Export (Done — 2026-12-23)
 
 ### Deliverables Created
-- **`packages/schema`**:
-  - `slug.ts`: safe ASCII Vietnamese slug (`đ`/`Đ` -> `d`, NFD diacritics stripped, collision `-2`/`-3` suffix, path traversal guard `isSafeSlug`).
-  - `schemas.ts`: Zod 4 (`4.6.7`) single-source schemas for skills, catalogs (including `cameraAngles`), channels, character profiles, palettes, `project.json`, `script.json`, `say.json`, `shots.json` (mutual-exclusion refinement for `from` vs `durationSec`), `job.json`, and `ValidationDiagnostic`.
-  - `json-schema.ts`: `exportAllJsonSchemas()` exporting JSON Schema Draft 2020-12 via `z.toJSONSchema`.
-- **`packages/parser`**:
-  - `loaders.ts`: `loadSkills()` (scans `skills/*/skill.json`, disables invalid skills with reason without crashing), `loadChannel()` / `loadChannels()`.
-  - `dialogue.ts`: parses `[display|spoken]` (enforcing single-word display side), `{tts: ...}` (spoken-only `[cue]`), `{sfx: ...}`, `{emotion: ...}`, `{action: ...}` (with optional `actor.id` targeting and end-of-line clamping to last display word).
-  - `parser.ts`: safe YAML (`yaml@2.9.1`, `schema: "core"`, `customTags: []`) with `LineCounter` exact 1-based line numbers; normalizes BOM, CRLF, Unicode NFC, smart quotes, outer ```` ```markdown ```` fences; multi-error collection with Levenshtein nearest-valid suggestions (`suggest.ts`); carry-over rules for `scene`, `camera`, `actor` (`actor: none`); Section 7 viewing-angle validation; Section 9.4 content warnings; `formatErrorsForAuthor()` ("Copy errors").
-  - `guide.ts`: dynamic Vietnamese authoring guide generator (`generateAuthorGuide`) per Section 9.1.
-- **Examples & CLIs**:
-  - `skills/cartoon-3d/examples/meo-di-hoc-muon.md` (0-error, 0-warning runnable example) and `broken-sample.md` (11-error line-number test fixture).
-  - `pnpm studio:validate <file> [--json] [--copy-errors]` (`scripts/validate.ts`).
-  - `pnpm studio:guide <skillId> --channel meo-cam [--out <file>]` (`scripts/guide.ts`).
-- **Tests & Windows Verification**:
-  - `packages/schema/tests/schema.test.ts` (6 tests), `packages/parser/tests/parser.test.ts` (7 tests), plus M0 regressions (total 29/29 tests).
-  - `scripts/windows/m1-check.ps1` (ASCII-safe PowerShell 5.1) and `docs/test-m1.vi.md`.
+- **`packages/schema`**: `slug.ts`, `schemas.ts` (Zod 4 `4.6.7`), `json-schema.ts` (JSON Schema Draft 2020-12).
+- **`packages/parser`**: `loaders.ts`, `dialogue.ts`, `parser.ts` (safe YAML `yaml@2.9.1`, exact line numbers, suggestions), `guide.ts`.
+- **Examples & CLIs**: `skills/cartoon-3d/examples/meo-di-hoc-muon.md`, `broken-sample.md`, `pnpm studio:validate`, `pnpm studio:guide`.
+- **Windows Owner Verification Results (M1):** **PASS (6/6 PASS, 0 FAIL, 0 NOT RUN)** — `pnpm install`, `workers/asr av==18.1.1`, `typecheck & 29/29 tests`, valid example, broken sample exact lines, and Vietnamese `guide-cartoon-3d.md` export confirmed & approved by owner.
 
-### Sandbox Verification Results (Linux, Node v22.24.0)
+---
+
+## M2 — TTS, Alignment, Timeline & Audio Mix (2026-12-23)
+
+### Deliverables Created
+- **`packages/schema`**: added `WavQualityMetricsSchema`, `AlignedWordSchema`, `LineAlignmentSchema`, `TimelineEventSchema`, `TimelineShotSchema`, `WordsJsonSchema` (+ `"words.schema.json"` export).
+- **`packages/timeline`**:
+  - `token-map.ts`: maps display tokens to spoken tokens (`[display|spoken]` overrides like `2026` -> 7 spoken words; strips `{tts: ...}` cues for alignment).
+  - `align.ts`: Needleman-Wunsch sequence alignment between `faster-whisper` ASR tokens and expected spoken tokens, linear interpolation of unmatched tokens, monotonic bounds enforcement, reverse mapping back to display tokens (captions always use script text), and low-confidence flagging.
+  - `timeline.ts`: `secondsToFrame()` and `buildTimeline()` outputting synchronized `words.json` + ordered `audioSegments` (lines, 0.3s pauses, and silent shots).
+- **`packages/pipeline`**:
+  - `atomic-fs.ts`: temp-file + retry-rename atomic writes (Windows lock safe).
+  - `wav-utils.ts`: PCM WAV analyzer and Section 10.1 quality checks (exists, non-silent, non-clipped, plausible duration for word count).
+  - `providers.ts` & `worker-client.ts`: `TtsProvider` / `AlignProvider` interfaces, deterministic `FakeTtsProvider` & `FakeAlignProvider`, plus long-lived `JsonLineWorkerProcess` (request ID, timeout, `PYTHONUTF8=1`, restart dead worker once then fail), `VieNeuTtsProvider` (preset + local `refAudio` voice cloning + placeholder fallback), and `FasterWhisperAlignProvider`.
+  - `tts-cache.ts`: SHA-256 cache keys (`spokenText`, `voice`, `refAudio`, `modelVersion`, `settings`, `take`), multi-take manifest (`audio/tts-cache.json`) keeping old takes on disk.
+  - `audio-mix.ts`: FFmpeg argument-array wrapper for conservative silence trimming (40ms lead / 60ms release), concatenation into 48 kHz `vo.wav`, and mixing + `-14 LUFS` / `TP < -1 dB` loudness normalization into 48 kHz `mix.wav` (with optional SFX + sidechain-ducked music) + `ffprobe` verification.
+  - `audio-pipeline.ts`: `runAudioPipeline()` orchestrating parse, per-line cached TTS (up to 2 retries on quality failure), cached ASR alignment, `words.json`, `vo.wav`, `mix.wav`, and `job.json` state updates.
+- **CLI & Windows Verification Pack**:
+  - `pnpm studio:audio <video.md> [--project-dir] [--voice] [--ref-audio] [--regenerate] [--fake] [--json]` (`scripts/audio.ts`).
+  - `scripts/windows/m2-check.ps1` (ASCII-safe PowerShell 5.1, supports `-Voice` / `-RefAudio`) and `docs/test-m2.vi.md`.
+
+### Sandbox Verification Results (Linux, Node v22.24.0, FFmpeg 4.4.2)
 
 | Check | Result | Measured Output / Notes |
 |---|---|---|
-| `pnpm install` (added `yaml@2.9.1`) | PASS | `pnpm-lock.yaml` updated, supply-chain policies passed |
+| `pnpm install` (workspace links for `timeline` & `pipeline`) | PASS | `pnpm-lock.yaml` updated, supply-chain policies passed |
 | `pnpm typecheck` (`tsc --noEmit`) | PASS | 0 errors |
-| `pnpm test` (`vitest@4.1.12`) | PASS | 7 test files, 29/29 tests passed |
-| `pnpm studio:validate skills/cartoon-3d/examples/meo-di-hoc-muon.md` | PASS | `VALID` — 7 shots, 5 lines, 55 words, ~21.17s, 0 errors, 0 warnings |
-| `pnpm studio:validate skills/cartoon-3d/examples/broken-sample.md` | PASS (expected fail) | `INVALID` (exit 1) — reported all 11 errors at exact lines `6, 12, 13, 14, 15, 17, 21, 23, 25` with suggestions |
-| `pnpm studio:guide cartoon-3d --channel meo-cam` | PASS | Generated full Vietnamese guide ending with `Ý tưởng của video: ` |
-| `workers/asr` `uv sync` (`av==18.1.1`) | NOT RUN | Sandbox lacks `uv`; verified by `scripts/windows/m1-check.ps1` on Windows |
+| `pnpm test` (`vitest@4.1.12`) | PASS | 8 test files, **39/39 tests passed** (includes real FFmpeg e2e 1-line edit cache, take regeneration, quality retry, worker restart-once, SFX/music ducking mix, ASCII-safe `.ps1` regression) |
+| `pnpm studio:audio ... --fake --json` | PASS | `vo.wav` `22.9787s` (`48000 Hz` mono), `mix.wav` `22.9787s` (`48000 Hz` stereo), `words.json` `22.9786s` (`689 frames`, `55 words`, `7 shots`) |
+| Real VieNeu-TTS + faster-whisper M2 run & 1-line edit cache on Windows | NOT RUN | Sandbox lacks `uv`/Python 3.12 models; verified by `scripts/windows/m2-check.ps1` on Windows |
 
-### Windows Owner Verification Results (M1)
-- **Status:** Pending owner run of `scripts/windows/m1-check.ps1`.
+### Windows Owner Verification Results (M2)
+- **Status:** Pending owner run of `scripts/windows/m2-check.ps1`.
+

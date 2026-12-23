@@ -35,7 +35,7 @@ function renderStatusPage(): string {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Méo Cam Studio — Trạng thái M1</title>
+  <title>Méo Cam Studio — Trạng thái M2</title>
   <style>
     :root {
       --bg: #EEF0F3;
@@ -138,13 +138,13 @@ function renderStatusPage(): string {
   <div class="wrap">
     <header>
       <div class="brand"><span class="dot"></span>Méo Cam Studio</div>
-      <span class="tag">M1 — Schema, Parser, Validate &amp; Guide Export</span>
+      <span class="tag">M2 — TTS, Alignment, Timeline &amp; Audio Mix</span>
     </header>
 
     <div class="panel" style="margin-bottom: 16px;">
       <h2>Trạng thái hiện tại</h2>
-      <p><strong>M0 đã hoàn thành</strong>. Dự án đang ở <strong>Milestone M1</strong> (Zod 4 + JSON Schema, parser <code>video.md</code>, <code>pnpm studio:validate</code>, <code>pnpm studio:guide</code>). Giao diện biên tập đầy đủ sẽ dựng ở <strong>M5</strong> theo <code>PLAN.md</code>.</p>
-      <p>Lệnh kiểm chứng M1 trên Windows PowerShell: <code>powershell -ExecutionPolicy Bypass -File ".\\scripts\\windows\\m1-check.ps1"</code></p>
+      <p><strong>M0 và M1 đã hoàn thành</strong>. Dự án đang ở <strong>Milestone M2</strong> (<code>pnpm studio:audio</code>: VieNeu-TTS theo câu kèm cache &amp; retry, căn chỉnh <code>faster-whisper</code> ra <code>words.json</code>, ghép <code>vo.wav</code> và trộn chuẩn âm lượng <code>mix.wav</code>). Giao diện biên tập đầy đủ sẽ dựng ở <strong>M5</strong> theo <code>PLAN.md</code>.</p>
+      <p>Lệnh kiểm chứng M2 trên Windows PowerShell: <code>powershell -NoProfile -ExecutionPolicy Bypass -File ".\\scripts\\windows\\m2-check.ps1"</code></p>
     </div>
 
     <div class="grid">
@@ -173,7 +173,7 @@ const host = "0.0.0.0";
 const server = http.createServer((req, res) => {
   if (req.url === "/health") {
     res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify({ ok: true, milestone: "M0" }));
+    res.end(JSON.stringify({ ok: true, milestone: "M2" }));
     return;
   }
 

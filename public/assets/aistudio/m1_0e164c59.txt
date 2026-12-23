@@ -1,0 +1,150 @@
+============================================================
+Méo Cam Studio - M1 Windows Verification Report
+Timestamp : 2026-12-23 11:02:40 +07:00
+Repo Root : D:\99. New tool
+PSVersion : 5.1.26100.10248
+============================================================
+
+------------------------------------------------------------
+STEP: Setup: pnpm install
+CMD : pnpm install
+------------------------------------------------------------
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 6, reused 5, downloaded 1, added 6, done
+Packages: +6 -5 (83% reused)
+↓+++++-----
+
+dependencies:
++ yaml 2.9.1  in @meocam/parser
+
+devDependencies:
++ @meocam/parser <- packages/parser
++ @meocam/schema <- packages/schema
+
+✓ Lockfile passes supply-chain policies
+· Lockfile is up to date, resolution step is skipped
+
+Done in 1.8s using pnpm v12.30.1
+
+------------------------------------------------------------
+STEP: Setup: workers/asr uv sync (av==18.1.1)
+CMD : uv sync --python 3.12
+------------------------------------------------------------
+Resolved 26 packages in 717ms
+Downloading av (27.6MiB)
+ Downloaded av
+Prepared 1 package in 1.77s
+Uninstalled 1 package in 42ms
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 1 package in 225ms
+ - av==18.1.0
+ + av==18.1.1
+
+------------------------------------------------------------
+STEP: Check 1a: pnpm typecheck
+CMD : pnpm typecheck
+------------------------------------------------------------
+$ tsc --noEmit
+
+------------------------------------------------------------
+STEP: Check 1b: pnpm test
+CMD : pnpm test
+------------------------------------------------------------
+$ vitest run
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mD:/99. New tool[39m
+
+ [32m✓[39m scripts/lib/windows-scripts.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m scripts/lib/webgl-assets.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m scripts/lib/media-spike.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m scripts/lib/doctor-core.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m packages/timeline/tests/timeline.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m packages/schema/tests/schema.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m packages/parser/tests/parser.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 67[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m29 passed[39m[22m[90m (29)[39m
+[2m   Start at [22m 11:02:46
+[2m   Duration [22m 734ms[2m (transform 765ms, setup 0ms, import 1.19s, tests 116ms, environment 1ms)[22m
+
+
+------------------------------------------------------------
+STEP: Check 2: studio:validate (valid example)
+CMD : pnpm studio:validate D:\99. New tool\skills\cartoon-3d\examples\meo-di-hoc-muon.md
+------------------------------------------------------------
+$ tsx scripts/validate.ts 'D:\99. New tool\skills\cartoon-3d\examples\meo-di-hoc-muon.md'
+File     : D:\99. New tool\skills\cartoon-3d\examples\meo-di-hoc-muon.md
+Status   : VALID
+Stats    : 7 shots, 5 dialogue lines, 55 words, ~21.17s
+Project  : slug=meo-cam-di-hoc-muon-nam-2026 | skill=cartoon-3d@1.0.0 | channel=meo-cam
+
+------------------------------------------------------------
+STEP: Check 3a: studio:validate (broken sample - expect INVALID + line numbers)
+CMD : pnpm studio:validate D:\99. New tool\skills\cartoon-3d\examples\broken-sample.md
+------------------------------------------------------------
+$ tsx scripts/validate.ts 'D:\99. New tool\skills\cartoon-3d\examples\broken-sample.md'
+File     : D:\99. New tool\skills\cartoon-3d\examples\broken-sample.md
+Status   : INVALID
+Stats    : 3 shots, 2 dialogue lines, 14 words, ~4.24s
+
+Errors (11):
+  Line 6 [UNKNOWN_FRONT_MATTER_KEY]: Unknown front matter key 'unknownKey' | bad="unknownKey" | suggestion="title"
+  Line 12 [UNKNOWN_SCENE_ID]: Unknown scene id 'bedrom' | bad="bedrom" | suggestion="bedroom"
+  Line 13 [UNKNOWN_CAMERA_ID]: Unknown camera id 'closeupp' | bad="closeupp" | suggestion="closeup"
+  Line 14 [UNKNOWN_SLOT_ID]: Unknown slot id 'centr' | bad="centr" | suggestion="center"
+  Line 14 [UNKNOWN_ACTION_ID]: Unknown action id 'fly' | bad="fly" | suggestion="idle"
+  Line 15 [UNKNOWN_SHOT_KEY]: Unknown shot key 'lighting' | bad="lighting" | suggestion="scene"
+  Line 17 [MULTIWORD_OVERRIDE_DISPLAY]: The left (display) part of '[display|spoken]' must be a single word | bad="năm 2026"
+  Line 17 [UNKNOWN_SFX_ID]: Unknown sfx id 'bell' | bad="bell" | suggestion="alarm"
+  Line 21 [FORBIDDEN_DURATION_WITH_DIALOGUE]: 'duration:' is forbidden on a shot that has dialogue lines | bad="3"
+  Line 23 [SPEAKER_MISSING_VOICE]: Speaker 'stranger' has no voice entry in front matter 'voices' | bad="stranger" | suggestion="meo"
+  Line 25 [MISSING_DURATION_WITHOUT_DIALOGUE]: Shot without dialogue must specify 'duration: <seconds>' | suggestion="duration: 2"
+
+Warnings (2):
+  Line 2 [TOTAL_DURATION_RANGE]: Estimated video duration is 4.2s (skill 'cartoon-3d' target range: 15-90s)
+  Line 11 [SHOT_PACING]: Shot 'Cảnh 1' estimated at 0.6s (Section 9.4 target is 2-5s per shot)
+[ELIFECYCLE] Command failed with exit code 1.
+
+------------------------------------------------------------
+STEP: Check 3b: studio:validate --copy-errors (broken sample)
+CMD : pnpm studio:validate D:\99. New tool\skills\cartoon-3d\examples\broken-sample.md --copy-errors
+------------------------------------------------------------
+$ tsx scripts/validate.ts 'D:\99. New tool\skills\cartoon-3d\examples\broken-sample.md' --copy-errors
+File video.md có 11 lỗi cần sửa. Hãy giữ nguyên nội dung kịch bản hợp lệ và chỉ trả về lại toàn bộ file video.md đã sửa:
+
+- Dòng 6 [UNKNOWN_FRONT_MATTER_KEY]: Unknown front matter key 'unknownKey' (giá trị sai: "unknownKey") -> gợi ý gần nhất: "title"
+- Dòng 12 [UNKNOWN_SCENE_ID]: Unknown scene id 'bedrom' (giá trị sai: "bedrom") -> gợi ý gần nhất: "bedroom"
+- Dòng 13 [UNKNOWN_CAMERA_ID]: Unknown camera id 'closeupp' (giá trị sai: "closeupp") -> gợi ý gần nhất: "closeup"
+- Dòng 14 [UNKNOWN_SLOT_ID]: Unknown slot id 'centr' (giá trị sai: "centr") -> gợi ý gần nhất: "center"
+- Dòng 14 [UNKNOWN_ACTION_ID]: Unknown action id 'fly' (giá trị sai: "fly") -> gợi ý gần nhất: "idle"
+- Dòng 15 [UNKNOWN_SHOT_KEY]: Unknown shot key 'lighting' (giá trị sai: "lighting") -> gợi ý gần nhất: "scene"
+- Dòng 17 [MULTIWORD_OVERRIDE_DISPLAY]: The left (display) part of '[display|spoken]' must be a single word (giá trị sai: "năm 2026")
+- Dòng 17 [UNKNOWN_SFX_ID]: Unknown sfx id 'bell' (giá trị sai: "bell") -> gợi ý gần nhất: "alarm"
+- Dòng 21 [FORBIDDEN_DURATION_WITH_DIALOGUE]: 'duration:' is forbidden on a shot that has dialogue lines (giá trị sai: "3")
+- Dòng 23 [SPEAKER_MISSING_VOICE]: Speaker 'stranger' has no voice entry in front matter 'voices' (giá trị sai: "stranger") -> gợi ý gần nhất: "meo"
+- Dòng 25 [MISSING_DURATION_WITHOUT_DIALOGUE]: Shot without dialogue must specify 'duration: <seconds>' -> gợi ý gần nhất: "duration: 2"
+[ELIFECYCLE] Command failed with exit code 1.
+
+------------------------------------------------------------
+STEP: Check 4: studio:guide cartoon-3d --channel meo-cam
+CMD : pnpm studio:guide cartoon-3d --channel meo-cam --out D:\99. New tool\.tmp\m1-check\guide-cartoon-3d.md
+------------------------------------------------------------
+$ tsx scripts/guide.ts cartoon-3d --channel meo-cam --out 'D:\99. New tool\.tmp\m1-check\guide-cartoon-3d.md'
+Guide written to D:\99. New tool\.tmp\m1-check\guide-cartoon-3d.md (7079 chars)
+
+============================================================
+SUMMARY TABLE (PASS / FAIL / NOT RUN)
+============================================================
+Check                            | Status   | Note
+---------------------------------+----------+-----------------------------------------
+Setup: pnpm install              | PASS     | Workspace dependencies installed (including yaml@2.9.1)
+Setup: workers/asr av 18.1.1     | PASS     | Synced non-yanked av==18.1.1
+1. Typecheck & unit tests        | PASS     | tsc --noEmit and vitest passed
+2. Example video.md valid        | PASS     | meo-di-hoc-muon.md validated with 0 errors
+3. Broken video.md line report   | PASS     | Reported expected line numbers (6, 12, 17, 21, 25) and suggestions
+4. Guide export                  | PASS     | Saved: D:\99. New tool\.tmp\m1-check\guide-cartoon-3d.md
+------------------------------------------------------------
+Totals: PASS=6 | FAIL=0 | NOT RUN=0
+Report written to: D:\99. New tool\docs\reports\m1.txt
