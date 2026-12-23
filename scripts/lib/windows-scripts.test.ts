@@ -36,4 +36,11 @@ describe("Windows PowerShell 5.1 script encoding and Python worker pins (regress
     expect(asrToml).toContain('"faster-whisper==1.2.1"');
     expect(asrToml).toContain('"av==18.1.1"');
   });
+
+  it("declares workspaces in root package.json matching pnpm-workspace.yaml so Bun and pnpm both resolve workspace:* packages", () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8")) as {
+      workspaces?: string[];
+    };
+    expect(pkg.workspaces).toEqual(["apps/*", "packages/*"]);
+  });
 });
