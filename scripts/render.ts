@@ -9,10 +9,10 @@ import {
   type TtsProvider,
 } from "@meocam/pipeline";
 import {
+  createRenderEngineForSkill,
   DEFAULT_VIDEO_FPS,
   DEFAULT_VIDEO_HEIGHT,
   DEFAULT_VIDEO_WIDTH,
-  PlaywrightRenderEngine,
   type ChannelPalette,
   type RenderProjectInput,
   type StillFrameRequest,
@@ -238,7 +238,10 @@ async function main(): Promise<void> {
     palette,
   };
 
-  const engine = new PlaywrightRenderEngine();
+  const loadedSkill = skills[parsed.bundle.project.skillId];
+  const skillEngine = loadedSkill?.enabled ? loadedSkill.manifest.engine : "playwright";
+  const engine = createRenderEngineForSkill(skillEngine);
+  log(`[render] engine=${engine.name} skill=${parsed.bundle.project.skillId}`);
 
   // Build 1 representative still per shot (midpoint frame of each shot)
   let stillsResult = null;

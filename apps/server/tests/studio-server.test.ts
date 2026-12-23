@@ -256,7 +256,7 @@ describe("M5 Local Studio Fastify Server", () => {
         headers: { host: "127.0.0.1:4310" },
       });
       expect(healthOk.statusCode).toBe(200);
-      expect(healthOk.json()).toMatchObject({ ok: true, milestone: "M7" });
+      expect(healthOk.json()).toMatchObject({ ok: true, milestone: "M8" });
 
       // Forged Host header rejected (DNS rebinding protection)
       const forgedHost = await app.inject({

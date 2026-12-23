@@ -34,8 +34,8 @@ import {
   type TtsProvider,
 } from "@meocam/pipeline";
 import {
+  createRenderEngineForSkill,
   createSyntheticAudioProviders,
-  PlaywrightRenderEngine,
   RenderCancelledError,
   runProjectBuild,
   type RenderEngine,
@@ -861,8 +861,15 @@ export class StudioService {
     return {};
   }
 
-  private createRenderEngine(): RenderEngine {
-    return this.renderEngineFactory ? this.renderEngineFactory() : new PlaywrightRenderEngine();
+  private createRenderEngine(projectDir: string): RenderEngine {
+    if (this.renderEngineFactory) {
+      return this.renderEngineFactory();
+    }
+    const projectJson = readJsonIfExists<ProjectJson>(path.join(projectDir, "project.json"));
+    const skillId = projectJson?.skillId ?? "cartoon-3d";
+    const skill = this.loadAllSkills()[skillId];
+    const skillEngine = skill?.enabled ? skill.manifest.engine : "playwright";
+    return createRenderEngineForSkill(skillEngine);
   }
 
   startJob(
@@ -975,7 +982,7 @@ export class StudioService {
             lock.release();
           }
         } else {
-          const engine = this.createRenderEngine();
+          const engine = this.createRenderEngine(projectDir);
           const res = await runProjectBuild({
             workspaceRoot: this.workspaceRoot,
             sourceMarkdownPath,

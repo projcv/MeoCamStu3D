@@ -15,7 +15,7 @@ import {
   type TtsProvider,
 } from "@meocam/pipeline";
 import type { JobState, ValidationDiagnostic } from "@meocam/schema";
-import { PlaywrightRenderEngine } from "./playwright-engine.ts";
+import { createRenderEngineForSkill } from "./engine-factory.ts";
 import {
   RenderCancelledError,
   type ChannelPalette,
@@ -331,7 +331,10 @@ export async function runProjectBuild(
       palette,
     };
 
-    const engine = opts.renderEngine ?? new PlaywrightRenderEngine();
+    const loadedSkill = skills[bundle.project.skillId];
+    const skillEngine = loadedSkill?.enabled ? loadedSkill.manifest.engine : "playwright";
+    const engine = opts.renderEngine ?? createRenderEngineForSkill(skillEngine);
+    log(`[build] selected render engine: ${engine.name} (skill=${bundle.project.skillId})`);
 
     // --- Stage 2: Representative Shot Stills ---
     if (!opts.skipStills) {

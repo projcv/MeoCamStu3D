@@ -12,8 +12,8 @@
 | M4 | End-to-end CLI with resume/cancel; external agent guide test | PASS (63/63 tests + real FFmpeg resume/cancel tests) | PASS & Approved by owner ("Triển khai M5 đi") | **Done** |
 | M5 | Web UI Editing Bench + local Fastify API/SSE server (Section 11 & 12) | PASS (67/67 tests + Vite build + live server) | Approved by owner ("tiếp tục mục M6") | **Done** |
 | M6 | `stickman` skill (Canvas2D, zero core changes) | PASS (72/72 tests) | PASS (4/4 PASS, 0 FAIL, 0 NOT RUN; `792 frames`, `26.40s`, `6.22 capFps`, `0.0107s` drift, `0` Section 7 failures; owner approved + `?` ear clearance polished) | **Done** |
-| M7 | Optional Gemini mode (`@meocam/llm`, `studio:idea`, `/api/gemini/generate`, Web UI panel) | PASS (Vitest fake-provider 5-idea + cache + 429 backoff + server tests + Vite build + `tsc --noEmit`; live Gemini API NOT RUN in sandbox) | Pending (`scripts/windows/m7-check.ps1`) | Awaiting owner Windows run & approval |
-| M8 | Remotion adapter + `motion-graphic` | Not started | — | Pending |
+| M7 | Optional Gemini mode (`@meocam/llm`, `studio:idea`, `/api/gemini/generate`, Web UI panel) | PASS (78/78 tests + Vite build + `tsc --noEmit`) | PASS (`2026-12-23 16:36 +07:00`, `4/4 PASS, 0 FAIL, 0 NOT RUN`; `5/5` valid on Round 1 `maxRepairs=0` with `gemini-helium`; MP4 `3.57s`, `drift=0.004s`, `capFps=5.47`, `0` Section 7 failures; owner approved) | **Done** |
+| M8 | Remotion adapter + `motion-graphic` | PASS (Vitest Remotion engine, real `@remotion/bundler`, `motion-graphic` skill + preview tests + Vite build + `tsc --noEmit`; full Windows Remotion browser render + VieNeu TTS NOT RUN in sandbox) | Pending (`scripts/windows/m8-check.ps1`) | Awaiting owner Windows run & final sign-off |
 
 ---
 
@@ -120,6 +120,29 @@
   - `packages/llm/tests/gemini-mode.test.ts` (5 Vietnamese ideas converging in `<= 2` repairs, failure after `> 2` repairs, disk cache hits, Interactions API payload, 429 backoff retry, key scrubbing, `.env` loading).
   - Server route tests added to `apps/server/tests/studio-server.test.ts`.
   - `scripts/windows/m7-check.ps1` (strictly ASCII-safe PowerShell 5.1) & `docs/test-m7.vi.md`.
+- **Windows Owner Verification Results (M7, `2026-12-23 16:36 +07:00`):** **PASS (4/4 PASS, 0 FAIL, 0 NOT RUN)** — `pnpm build` + `78/78` Vitest tests PASS, `GEMINI_API_KEY` verified cleanly (redacted), live `gemini-helium` 5-idea batch **5/5 valid on Round 1 (`maxRepairs=0`)**, live Idea → Full MP4 (`stickman`): `out.mp4` OK (`1080x1920`, `30 fps`, `3.5667s`, `avDriftSec: 0.004s`, `captureFps: 5.47`, `section7Qa.failedFrames: 0`, `videoQa.ok: true`). Two small post-M7 polish tweaks applied before M8: `--no-cache` now refreshes `.cache/llm/` on valid results, and `GENERATED_VIDEO_DRAFT_JSON_SCHEMA` enforces `minItems: 5` shots for richer 25–38s scripts.
+
+---
+
+## M8 — Remotion Adapter + `motion-graphic` Skill (2026-12-23)
+
+### M8 Deliverables Created
+- **Remotion Render Adapter (`packages/render/src/remotion-engine.ts` + `engine-factory.ts`):**
+  - Implements the exact same `RenderEngine` interface (`name = "remotion"`) consuming the exact same `video.md` → `words.json` / `palette.json` / `mix.wav` project format with zero format forks.
+  - Bundles `skills/<skillId>/remotion/index.tsx` via `@remotion/bundler@4.0.551` with content-addressed SHA-256 disk caching under `.cache/remotion/`.
+  - Automatically detects and reuses Playwright's local Chromium executable (`browserExecutable` + auto `chromeMode`) so Windows does not download a redundant browser binary.
+  - Supports `stills()`, chunked resumable frame capture via `@remotion/renderer@4.0.551` (`renderFrames` + `onFrameBuffer` + `render/chunks.json`), instant `AbortSignal` -> Remotion `makeCancelSignal()` cancellation, double-render deterministic SHA-256 verification, and FFmpeg/ffprobe MP4 QA.
+  - Engine dispatch wired via `createRenderEngineForSkill(skill.manifest.engine)` across `runProjectBuild()`, `scripts/render.ts`, and `apps/server/src/studio-service.ts`.
+- **`motion-graphic` Skill Package (`skills/motion-graphic/`):**
+  - `skill.json` (`engine: "remotion"`, `version: "1.0.0"`, `aspect: ["9:16"]`, `needsVoice: true`), `catalog.json`, `SKILL.md`, `prompt.md`.
+  - 5 animated vertical 1080×1920 chart scenes in React/SVG (`kpi_card`, `bar_chart`, `line_chart`, `donut_chart`, `comparison_split`) with deterministic number extraction (`chart-data.ts`), camera zoom, `meo`/`ban` host corner badges, SFX shockwave accents, and offline bundled `@fontsource/be-vietnam-pro` Vietnamese word-by-word captions.
+  - Lightweight deterministic Canvas2D live preview (`web/index.html` + `web/preview-runtime.mjs`) so `motion-graphic` projects scrub smoothly inside the Editing Bench 9:16 Preview Pane.
+  - Runnable 30s Vietnamese chart example (`examples/ngu-du-giac-bieu-do-30s.md`).
+- **Automated Tests & Windows Verification Pack:**
+  - `packages/render/tests/remotion-engine.test.ts` (engine dispatch, stills, mid-render cancel + chunked resume, FFmpeg/ffprobe MP4 QA, and real `@remotion/bundler` Webpack compilation of `skills/motion-graphic/remotion/index.tsx`).
+  - `scripts/lib/motion-graphic-skill.test.ts` (skill discovery, example validation, guide export, deterministic chart spec & caption layout, Editing Bench API & preview asset serving).
+  - `scripts/windows/m8-check.ps1` (strictly ASCII-safe PowerShell 5.1, offline no-API-key mode) & `docs/test-m8.vi.md`.
+
 
 
 

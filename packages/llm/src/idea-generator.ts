@@ -385,21 +385,19 @@ export async function generateVideoFromIdea(opts: GenerateIdeaOptions): Promise<
         retryCount: resp.retryCount,
       });
 
-      if (useCache) {
-        cache.write({
-          version: 1,
-          key: cacheKey,
-          createdAt: new Date().toISOString(),
-          model: resp.model,
-          skillId,
-          skillVersion: skill.manifest.version,
-          channelId,
-          idea,
-          sourceMd,
-          roundsUsed: round + 1,
-          repairsUsed: round,
-        });
-      }
+      cache.write({
+        version: 1,
+        key: cacheKey,
+        createdAt: new Date().toISOString(),
+        model: resp.model,
+        skillId,
+        skillVersion: skill.manifest.version,
+        channelId,
+        idea,
+        sourceMd,
+        roundsUsed: round + 1,
+        repairsUsed: round,
+      });
 
       return {
         ok: true,

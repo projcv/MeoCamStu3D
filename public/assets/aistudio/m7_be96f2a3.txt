@@ -1,0 +1,352 @@
+============================================================
+Méo Cam Studio - M7 Verification Report (Optional Gemini Mode)
+Timestamp : 2026-12-23 16:36:11 +07:00
+Repo Root : D:\99. New tool
+Skill     : stickman
+Model     : (from .env / default gemini-helium)
+============================================================
+
+------------------------------------------------------------
+STEP: Build Web UI & Typecheck (pnpm build)
+CMD : pnpm build
+------------------------------------------------------------
+$ npm --prefix apps/web run build && tsc --noEmit
+
+> @meocam/web@0.1.0 build
+> vite build
+
+[36mvite v8.4.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 2250 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                    0.68 kB │ gzip:  0.34 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-BuGn0gnm.woff     6.56 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-DkpCIyan.woff     6.88 kB
+dist/assets/be-vietnam-pro-vietnamese-500-normal-CfdwVo8-.woff     6.88 kB
+dist/assets/be-vietnam-pro-vietnamese-700-normal-By_5yT39.woff     6.89 kB
+dist/assets/be-vietnam-pro-latin-ext-400-normal-DYBYyMQr.woff      8.90 kB
+dist/assets/be-vietnam-pro-latin-ext-700-normal-4Hjo2OtD.woff      9.18 kB
+dist/assets/be-vietnam-pro-latin-ext-500-normal-CK0UkkKf.woff      9.20 kB
+dist/assets/be-vietnam-pro-latin-ext-600-normal-BeUwKxhG.woff      9.22 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2   11.53 kB
+dist/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2   12.17 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2   12.17 kB
+dist/assets/be-vietnam-pro-vietnamese-700-normal-Csr0PCuG.woff2   12.46 kB
+dist/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2    13.05 kB
+dist/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2    13.54 kB
+dist/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2    13.60 kB
+dist/assets/be-vietnam-pro-latin-ext-700-normal-C8_gqRu2.woff2    13.85 kB
+dist/assets/be-vietnam-pro-latin-400-normal-bXgqVju9.woff         16.43 kB
+dist/assets/be-vietnam-pro-latin-700-normal-C2EtzaOi.woff         16.90 kB
+dist/assets/be-vietnam-pro-latin-500-normal-BJkVuMHw.woff         16.99 kB
+dist/assets/be-vietnam-pro-latin-600-normal-5IO4e7bK.woff         17.01 kB
+dist/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2        21.16 kB
+dist/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2        21.89 kB
+dist/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2        22.03 kB
+dist/assets/be-vietnam-pro-latin-700-normal-DlW1Zbsh.woff2        22.15 kB
+dist/assets/index-DabDx_Zw.css                                    36.68 kB │ gzip:  7.21 kB
+dist/assets/index-CW1MS8Zk.js                                    331.85 kB │ gzip: 95.31 kB
+
+[32m✓ built in 714ms[39m
+
+------------------------------------------------------------
+STEP: Run Vitest Suite (pnpm test)
+CMD : pnpm test
+------------------------------------------------------------
+$ vitest run
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mD:/99. New tool[39m
+
+ [32m✓[39m packages/shared-scene/tests/character-rig.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 231[2mms[22m[39m
+ [32m✓[39m packages/parser/tests/guide-agent-loop.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 137[2mms[22m[39m
+ [32m✓[39m packages/parser/tests/parser.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 506[2mms[22m[39m
+ [32m✓[39m packages/llm/tests/gemini-mode.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 412[2mms[22m[39m
+ [32m✓[39m scripts/lib/webgl-assets.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m packages/schema/tests/schema.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m packages/shared-scene/tests/scenes-captions.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1034[2mms[22m[39m
+     [33m[2m✓[22m[39m evaluates EVERY shot of meo-va-ban-30s.md across 2 characters, 2 scenes, and 3 cameras with 0 Section 7 failures [33m 1000[2mms[22m[39m
+ [32m✓[39m packages/timeline/tests/timeline.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m scripts/lib/windows-scripts.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m scripts/lib/media-spike.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m scripts/lib/doctor-core.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m packages/render/tests/render-engine.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 712[2mms[22m[39m
+     [33m[2m✓[22m[39m encodes real PNG frames + 48 kHz WAV into H.264 yuv420p MP4 and passes ffprobe Video QA [33m 688[2mms[22m[39m
+ [32m✓[39m scripts/lib/stickman-skill.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 554[2mms[22m[39m
+     [33m[2m✓[22m[39m works immediately through the unchanged local Studio server API & Preview asset route [33m 411[2mms[22m[39m
+ [32m✓[39m packages/pipeline/tests/job-manager.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 3708[2mms[22m[39m
+     [33m[2m✓[22m[39m cancels runAudioPipeline mid-voicing via AbortSignal, marks job cancelled, and preserves cached takes on resume [33m 3525[2mms[22m[39m
+ [32m✓[39m packages/render/tests/m4-resume-cancel.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 7483[2mms[22m[39m
+     [33m[2m✓[22m[39m cancels mid-render after chunk 0 without API key, then resumes reusing audio cache, stills & chunk 0 to produce valid MP4 [33m 4566[2mms[22m[39m
+     [33m[2m✓[22m[39m recovers from a hard-killed process (stale PID lock + rendering job.json) and completes video from chunk cache [33m 2915[2mms[22m[39m
+ [32m✓[39m packages/pipeline/tests/audio-pipeline.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 11316[2mms[22m[39m
+     [33m[2m✓[22m[39m restarts a dead worker once and succeeds on retry, then fails if it dies a second time [33m 450[2mms[22m[39m
+     [33m[2m✓[22m[39m produces vo.wav, mix.wav, words.json and re-synthesizes ONLY an edited line on re-run [33m 7171[2mms[22m[39m
+     [33m[2m✓[22m[39m retries up to 2 times on a new take when TTS produces silent audio (Section 10.1) [33m 3076[2mms[22m[39m
+     [33m[2m✓[22m[39m mixes voice with timed SFX and ducked background music at 48 kHz [33m 550[2mms[22m[39m
+ [32m✓[39m apps/server/tests/studio-server.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 11237[2mms[22m[39m
+     [33m[2m✓[22m[39m enforces Section 12 Host, Origin, path confinement, and secret non-disclosure [33m 552[2mms[22m[39m
+     [33m[2m✓[22m[39m supports full project CRUD, guide export, draft validation, optimistic locking, and approvals [33m 412[2mms[22m[39m
+     [33m[2m✓[22m[39m executes voice, stills, and render jobs and streams MP4 with HTTP Range 206 [33m 9598[2mms[22m[39m
+     [33m[2m✓[22m[39m marks crashed rendering projects as interrupted on startup and auto-increments port on collision [33m 408[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m17 passed[39m[22m[90m (17)[39m
+[2m      Tests [22m [1m[32m78 passed[39m[22m[90m (78)[39m
+[2m   Start at [22m 16:36:17
+[2m   Duration [22m 14.11s[2m (transform 2.22s, setup 0ms, import 14.10s, tests 37.44s, environment 3ms)[22m
+
+
+------------------------------------------------------------
+STEP: Check GEMINI_API_KEY configuration
+------------------------------------------------------------
+GEMINI_API_KEY detected (redacted).
+
+------------------------------------------------------------
+STEP: 5 Vietnamese Ideas -> Valid Projects (<= 2 repairs, live Gemini)
+CMD : pnpm studio:idea --batch-test --no-cache --json
+------------------------------------------------------------
+--- stderr ---
+$ tsx scripts/idea.ts --batch-test --no-cache --json
+--- stdout ---
+{
+  "ok": true,
+  "passed": 5,
+  "total": 5,
+  "results": [
+    {
+      "index": 1,
+      "idea": "Vì sao mèo hay ngủ ban ngày rồi chạy rầm rầm lúc nửa đêm?",
+      "skillId": "cartoon-3d",
+      "ok": true,
+      "model": "gemini-helium",
+      "roundsUsed": 1,
+      "repairsUsed": 0,
+      "cached": false,
+      "shotCount": 7,
+      "lineCount": 10,
+      "errorCount": 0,
+      "warningCount": 0
+    },
+    {
+      "index": 2,
+      "idea": "3 mẹo uống nước đúng giờ giúp học bài tỉnh táo hơn",
+      "skillId": "stickman",
+      "ok": true,
+      "model": "gemini-helium",
+      "roundsUsed": 1,
+      "repairsUsed": 0,
+      "cached": false,
+      "shotCount": 6,
+      "lineCount": 10,
+      "errorCount": 0,
+      "warningCount": 0
+    },
+    {
+      "index": 3,
+      "idea": "Vì sao bầu trời có màu xanh còn hoàng hôn lại có màu cam?",
+      "skillId": "stickman",
+      "ok": true,
+      "model": "gemini-helium",
+      "roundsUsed": 1,
+      "repairsUsed": 0,
+      "cached": false,
+      "shotCount": 2,
+      "lineCount": 3,
+      "errorCount": 0,
+      "warningCount": 1
+    },
+    {
+      "index": 4,
+      "idea": "Méo Cam đặt báo thức 6 giờ sáng nhưng bấm ngủ thêm 5 phút",
+      "skillId": "cartoon-3d",
+      "ok": true,
+      "model": "gemini-helium",
+      "roundsUsed": 1,
+      "repairsUsed": 0,
+      "cached": false,
+      "shotCount": 6,
+      "lineCount": 12,
+      "errorCount": 0,
+      "warningCount": 0
+    },
+    {
+      "index": 5,
+      "idea": "Tại sao ăn sáng đầy đủ lại giúp não nhớ bài nhanh hơn?",
+      "skillId": "stickman",
+      "ok": true,
+      "model": "gemini-helium",
+      "roundsUsed": 1,
+      "repairsUsed": 0,
+      "cached": false,
+      "shotCount": 7,
+      "lineCount": 11,
+      "errorCount": 0,
+      "warningCount": 0
+    }
+  ]
+}
+
+------------------------------------------------------------
+STEP: Re-run 5 Ideas to Verify Disk Cache Hit (0 API quota)
+CMD : pnpm studio:idea --batch-test --json
+------------------------------------------------------------
+--- stderr ---
+$ tsx scripts/idea.ts --batch-test --json
+--- stdout ---
+{
+  "ok": true,
+  "passed": 5,
+  "total": 5,
+  "results": [
+    {
+      "index": 1,
+      "idea": "Vì sao mèo hay ngủ ban ngày rồi chạy rầm rầm lúc nửa đêm?",
+      "skillId": "cartoon-3d",
+      "ok": true,
+      "model": "gemini-helium",
+      "roundsUsed": 1,
+      "repairsUsed": 0,
+      "cached": false,
+      "shotCount": 7,
+      "lineCount": 8,
+      "errorCount": 0,
+      "warningCount": 1
+    },
+    {
+      "index": 2,
+      "idea": "3 mẹo uống nước đúng giờ giúp học bài tỉnh táo hơn",
+      "skillId": "stickman",
+      "ok": true,
+      "model": "gemini-helium",
+      "roundsUsed": 1,
+      "repairsUsed": 0,
+      "cached": false,
+      "shotCount": 7,
+      "lineCount": 10,
+      "errorCount": 0,
+      "warningCount": 0
+    },
+    {
+      "index": 3,
+      "idea": "Vì sao bầu trời có màu xanh còn hoàng hôn lại có màu cam?",
+      "skillId": "stickman",
+      "ok": true,
+      "model": "gemini-helium",
+      "roundsUsed": 1,
+      "repairsUsed": 0,
+      "cached": false,
+      "shotCount": 1,
+      "lineCount": 2,
+      "errorCount": 0,
+      "warningCount": 1
+    },
+    {
+      "index": 4,
+      "idea": "Méo Cam đặt báo thức 6 giờ sáng nhưng bấm ngủ thêm 5 phút",
+      "skillId": "cartoon-3d",
+      "ok": true,
+      "model": "gemini-helium",
+      "roundsUsed": 1,
+      "repairsUsed": 0,
+      "cached": false,
+      "shotCount": 2,
+      "lineCount": 2,
+      "errorCount": 0,
+      "warningCount": 2
+    },
+    {
+      "index": 5,
+      "idea": "Tại sao ăn sáng đầy đủ lại giúp não nhớ bài nhanh hơn?",
+      "skillId": "stickman",
+      "ok": true,
+      "model": "gemini-helium",
+      "roundsUsed": 1,
+      "repairsUsed": 0,
+      "cached": false,
+      "shotCount": 7,
+      "lineCount": 9,
+      "errorCount": 0,
+      "warningCount": 0
+    }
+  ]
+}
+
+------------------------------------------------------------
+STEP: Idea -> Full MP4 Video Render (live Gemini + TTS + ASR + Render)
+CMD : pnpm studio:idea Vi sao meo thich nam trong hop giay? --skill stickman --project-dir D:\99. New tool\.tmp\m7-check\project --build --json
+------------------------------------------------------------
+--- stderr ---
+$ tsx scripts/idea.ts 'Vi sao meo thich nam trong hop giay?' --skill stickman --project-dir 'D:\99. New tool\.tmp\m7-check\project' --build --json
+--- stdout ---
+{
+  "ok": true,
+  "model": "gemini-helium",
+  "skillId": "stickman",
+  "channelId": "meo-cam",
+  "slug": "vi-sao-meo-thich-nam-hop-giay",
+  "title": "Vì sao mèo thích nằm hộp giấy?",
+  "roundsUsed": 1,
+  "repairsUsed": 0,
+  "cached": false,
+  "stats": {
+    "lineCount": 2,
+    "shotCount": 1,
+    "wordCount": 13,
+    "estimatedDurationSec": 3.94
+  },
+  "warnings": [
+    {
+      "severity": "warning",
+      "line": 2,
+      "code": "TOTAL_DURATION_RANGE",
+      "message": "Estimated video duration is 3.9s (skill 'stickman' target range: 15-90s)"
+    }
+  ],
+  "outPath": null,
+  "projectDir": "D:\\99. New tool\\.tmp\\m7-check\\project",
+  "build": {
+    "ok": true,
+    "outMp4Path": "D:\\99. New tool\\.tmp\\m7-check\\project\\out.mp4",
+    "videoQa": {
+      "ok": true,
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "pixFmt": "yuv420p",
+      "videoDurationSec": 3.5667,
+      "audioDurationSec": 3.5627,
+      "avDriftSec": 0.004,
+      "hasAudio": true,
+      "audioSampleRate": 48000,
+      "estimatedFrames": 107,
+      "blackDropouts": 0,
+      "issues": []
+    },
+    "section7Qa": {
+      "ok": true,
+      "inspectedFrames": 107,
+      "failedFrames": 0,
+      "wallPenetrations": 0,
+      "captionFaceOverlaps": 0,
+      "actorGeometryFailures": 0,
+      "protrudingEyeMeshesDetected": 0,
+      "anchorFailures": 0,
+      "sampleFailures": []
+    },
+    "captureFps": 5.47
+  },
+  "sourceMd": "---\ntitle: Vì sao mèo thích nằm hộp giấy?\nskill: stickman\nskillVersion: 1.0.0\nchannel: meo-cam\nvoices:\n  meo: PLACEHOLDER_OWNER_LOCAL_VOICE\n  ban: PLACEHOLDER_OWNER_LOCAL_VOICE\n  narrator: PLACEHOLDER_OWNER_LOCAL_VOICE\n---\n\n## Mở đầu bí ẩn hộp giấy\nscene: street\ncamera: wide\nactor: meo | left | wave | happy\nactor: ban | right | shrug | surprised\n\n> ban: Ổ xịn không nằm, sao mèo toàn chui hộp thế? {sfx:buzz}\n> meo: Hỏi chuẩn lắm! {sfx:pop}\n"
+}
+
+============================================================
+M7 SUMMARY TABLE
+============================================================
+[PASS   ] 1. Build, Typecheck & Automated Tests -- pnpm build + pnpm test (including M7 LLM & server tests) passed
+[PASS   ] 2. GEMINI_API_KEY Configuration -- Configured via .env or environment (never logged)
+[PASS   ] 3. 5-Idea Batch Generation (<= 2 repairs) + Cache -- 5/5 valid (maxRepairs=0), cacheHits=0/5
+[PASS   ] 4. Idea -> Full MP4 Video Render -- out.mp4 OK (3.5667s, drift=0.004s, capFps=5.47, s7Failed=0)
+------------------------------------------------------------
+TOTAL: PASS=4, FAIL=0, NOT RUN=0
+Report saved to: D:\99. New tool\docs\reports\m7.txt
+Rendered MP4  : D:\99. New tool\.tmp\m7-check\project\out.mp4
+============================================================

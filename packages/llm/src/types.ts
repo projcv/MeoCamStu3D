@@ -98,6 +98,7 @@ export const GENERATED_VIDEO_DRAFT_JSON_SCHEMA: Record<string, unknown> = {
     },
     shots: {
       type: "array",
+      minItems: 5,
       description: "Ordered list of 5 to 8 vertical 9:16 shots totalling ~25-40 seconds.",
       items: {
         type: "object",

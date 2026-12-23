@@ -1,0 +1,51 @@
+{
+  "scenes": {
+    "bar_chart": "Biểu đồ cột so sánh nhiều hạng mục với thanh bật lò xo, lưới chia mức và nhãn số liệu nổi bật",
+    "line_chart": "Biểu đồ đường thể hiện xu hướng tăng giảm theo thời gian với đường vẽ mượt và điểm mốc sáng",
+    "donut_chart": "Biểu đồ tròn phân bổ tỷ lệ phần trăm với vòng cung chuyển động và chỉ số trung tâm",
+    "kpi_card": "Thẻ chỉ số KPI lớn kèm hiệu ứng đếm số, huy hiệu xu hướng và hai thẻ phụ trợ",
+    "comparison_split": "Bố cục so sánh hai cột Trước/Sau hoặc A/B trực quan với thẻ bật song song"
+  },
+  "cameras": {
+    "wide": "Toàn khung 1.0x nhìn rõ toàn bộ thẻ biểu đồ, tiêu đề và chú thích",
+    "medium": "Đẩy khung nhẹ 1.04x tập trung vào vùng dữ liệu chính",
+    "closeup": "Nhấn khung 1.08x nổi bật con số hoặc điểm dữ liệu quan trọng"
+  },
+  "cameraAngles": {
+    "wide": "front",
+    "medium": "front",
+    "closeup": "front"
+  },
+  "slots": {
+    "center": "Vùng tâm chính của khung hình",
+    "left": "Cột trái của biểu đồ hoặc huy hiệu góc trái",
+    "right": "Cột phải của biểu đồ hoặc huy hiệu góc phải",
+    "top": "Thanh tiêu đề và huy hiệu dẫn chuyện phía trên"
+  },
+  "actors": {
+    "chart": "Biểu đồ dữ liệu chính đóng vai trò trung tâm khung hình",
+    "meo": "Huy hiệu dẫn chuyện Méo Cam ở thanh tiêu đề trên cùng",
+    "ban": "Huy hiệu dẫn chuyện Bạn Nhỏ ở thanh tiêu đề trên cùng"
+  },
+  "actions": {
+    "intro": "Hiệu ứng mở màn bật lò xo cho tiêu đề và khối dữ liệu",
+    "highlight": "Nhấp sáng nhấn mạnh cột, lát cắt hoặc mốc dữ liệu nổi bật nhất",
+    "compare": "Trượt mở song song hai vế đối chiếu trực tiếp",
+    "countup": "Hiệu ứng đếm số tăng dần từ 0 đến giá trị mục tiêu",
+    "callout": "Gắn nhãn mũi tên chú thích chỉ vào điểm số liệu quan trọng",
+    "outro": "Tổng kết gọn gàng với thẻ kết luận và lời kêu gọi hành động"
+  },
+  "emotions": {
+    "calm": "Bình tĩnh, chuyên nghiệp (tông cam ấm Méo Cam)",
+    "happy": "Tích cực, tăng trưởng tốt (tông xanh ngọc nổi bật)",
+    "surprised": "Bất ngờ, số liệu gây ấn tượng (tông xanh lam rực)",
+    "thinking": "Phân tích, suy luận số liệu (tông tím hiện đại)",
+    "alert": "Cảnh báo, con số đáng lưu ý (tông đỏ san hô)"
+  },
+  "sfx": {
+    "pop": "Tiếng bật nhẹ khi cột hoặc thẻ số liệu xuất hiện",
+    "ding": "Tiếng chuông sáng khi làm nổi bật con số chốt",
+    "whoosh": "Tiếng gió lướt khi chuyển biểu đồ",
+    "buzz": "Tiếng nhấn cảnh báo cho con số tiêu cực"
+  }
+}

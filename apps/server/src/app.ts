@@ -134,7 +134,7 @@ export async function createStudioServer(
   // --- Health ---
   app.get("/health", async () => ({
     ok: true,
-    milestone: "M7",
+    milestone: "M8",
     app: "Méo Cam Studio",
   }));
 

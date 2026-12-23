@@ -1,0 +1,10 @@
+{
+  "id": "motion-graphic",
+  "name": "Đồ họa chuyển động & Biểu đồ (Remotion)",
+  "version": "1.0.0",
+  "schemaVersion": 1,
+  "engine": "remotion",
+  "aspect": ["9:16"],
+  "needsVoice": true,
+  "duration": { "min": 15, "max": 90 }
+}

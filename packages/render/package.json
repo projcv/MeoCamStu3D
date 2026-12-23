@@ -11,6 +11,11 @@
     "@meocam/pipeline": "workspace:*",
     "@meocam/schema": "workspace:*",
     "@meocam/shared-scene": "workspace:*",
-    "playwright": "1.66.1"
+    "@remotion/bundler": "4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "playwright": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
   }
 }
