@@ -110,6 +110,46 @@ describe("M6 stickman skill (added without changing core)", () => {
       WORKSPACE_ROOT,
     );
     expect(blockedTraversal.allowed).toBe(false);
+
+    // Regression: top-level importmap in index.html must resolve relative shared-scene imports
+    // under http://meocam.local/ without duplicate normalized keys overwriting Playwright routes
+    const indexHtml = fs.readFileSync(
+      path.join(WORKSPACE_ROOT, "skills", "stickman", "web", "index.html"),
+      "utf8",
+    );
+    const mapMatch = /<script type="importmap">([\s\S]*?)<\/script>/.exec(indexHtml);
+    expect(mapMatch).not.toBeNull();
+    const importMap = JSON.parse(mapMatch![1]!) as {
+      imports: Record<string, string>;
+      scopes?: Record<string, Record<string, string>>;
+    };
+
+    const playwrightBase = "http://meocam.local/skill/stickman/index.html";
+    const normalizedTopKeys = new Map<string, string>();
+    for (const [k, v] of Object.entries(importMap.imports)) {
+      const normKey = new URL(k, playwrightBase).href;
+      expect(normalizedTopKeys.has(normKey), `Duplicate normalized importmap key: ${normKey}`).toBe(
+        false,
+      );
+      normalizedTopKeys.set(normKey, new URL(v, playwrightBase).href);
+    }
+
+    for (const mod of ["easing.mjs", "captions.mjs"]) {
+      const specifier = new URL(
+        `../../../packages/shared-scene/src/browser/${mod}`,
+        "http://meocam.local/skill/stickman/scene-runtime.mjs",
+      ).href;
+      const mappedUrl = normalizedTopKeys.get(specifier);
+      expect(mappedUrl).toBe(`http://meocam.local/shared-scene/${mod}`);
+      expect(resolveSharedSceneAsset(mappedUrl!, WORKSPACE_ROOT).allowed).toBe(true);
+    }
+
+    expect(importMap.scopes?.["/studio-assets/"]?.["/packages/shared-scene/src/browser/easing.mjs"]).toBe(
+      "/studio-assets/shared-scene/easing.mjs",
+    );
+    expect(importMap.scopes?.["/studio-assets/"]?.["/packages/shared-scene/src/browser/captions.mjs"]).toBe(
+      "/studio-assets/shared-scene/captions.mjs",
+    );
   });
 
   it("evaluates every shot of vi-sao-troi-xanh-30s.md with 0 Section 7 failures and strict determinism", () => {
