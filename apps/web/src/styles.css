@@ -1,0 +1,82 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #EEF0F3;
+  --surface: #FFFFFF;
+  --surface-subtle: #F6F7F9;
+  --border: #D6DBE3;
+  --ink: #1B1F27;
+  --muted: #596070;
+  --accent: #F26B1D;
+  --accent-hover: #DF5D12;
+  --accent-ink: #1B1F27;
+  --ok: #0F766E;
+  --danger: #B4232F;
+  --warn: #A15C07;
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dark {
+  --bg: #171A21;
+  --surface: #20242D;
+  --surface-subtle: #282D38;
+  --border: #323846;
+  --ink: #E8EAEF;
+  --muted: #A2A9B8;
+  --accent: #FF8A45;
+  --accent-hover: #FF9A5E;
+  --accent-ink: #1B1F27;
+  --ok: #3CC4B4;
+  --danger: #FF7A82;
+  --warn: #F2B84B;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

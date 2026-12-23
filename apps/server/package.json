@@ -7,6 +7,12 @@
   "dependencies": {
     "@fastify/cors": "11.4.3",
     "@fastify/static": "11.0.0",
+    "@meocam/parser": "workspace:*",
+    "@meocam/pipeline": "workspace:*",
+    "@meocam/render": "workspace:*",
+    "@meocam/schema": "workspace:*",
+    "@meocam/shared-scene": "workspace:*",
+    "@meocam/timeline": "workspace:*",
     "fastify": "5.12.10"
   }
 }

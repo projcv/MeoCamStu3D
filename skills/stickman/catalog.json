@@ -1,0 +1,49 @@
+{
+  "scenes": {
+    "whiteboard": "Bảng trắng giải thích có lưới chấm mờ, vùng sơ đồ minh họa và kệ bút phía dưới",
+    "notebook": "Trang vở kẻ ngang cổ điển có lề đỏ, gáy xoắn và giấy ghi chú dán nổi bật",
+    "street": "Con phố phác họa nét mực trên nền trời xanh sáng với hàng cây và vỉa hè"
+  },
+  "cameras": {
+    "wide": "Toàn cảnh thấy rõ bối cảnh, bảng minh họa và cả hai nhân vật",
+    "medium": "Trung cảnh tập trung nhân vật đang giải thích cùng biểu tượng minh họa bên cạnh",
+    "closeup": "Cận cảnh gương mặt nhấn mạnh biểu cảm hài hước hoặc bất ngờ"
+  },
+  "cameraAngles": {
+    "wide": "front",
+    "medium": "three-quarter-left",
+    "closeup": "front"
+  },
+  "slots": {
+    "left": "Vị trí bên trái khung hình",
+    "center": "Vị trí giữa khung hình",
+    "right": "Vị trí bên phải khung hình"
+  },
+  "actors": {
+    "meo": "Méo Cam người que — đội mũ tai mèo cam và quàng khăn cam đặc trưng",
+    "ban": "Bạn Nhỏ người que — tai thỏ xanh kem và quàng khăn vàng nắng"
+  },
+  "actions": {
+    "idle": "Đứng tự nhiên, nhún thở nhẹ",
+    "talk": "Nói chuyện, vung tay giải thích rõ ràng",
+    "point": "Chỉ tay lên sơ đồ hoặc chi tiết minh họa trên bảng",
+    "think": "Chống tay suy tư kèm dấu hỏi hoặc bóng đèn ý tưởng",
+    "celebrate": "Giơ hai tay ăn mừng kèm tia sáng rực rỡ",
+    "shrug": "Nhún vai mở hai tay bày tỏ thắc mắc hoặc bất lực hài hước",
+    "run": "Chạy nhanh về phía trước với vệt tốc độ nét mực",
+    "wave": "Vẫy tay chào khán giả thân thiện"
+  },
+  "emotions": {
+    "calm": "Bình tĩnh, thân thiện",
+    "happy": "Vui vẻ, tươi cười",
+    "surprised": "Ngạc nhiên, mở to mắt",
+    "scared": "Hoảng hốt, giật mình",
+    "thinking": "Suy tư, tò mò"
+  },
+  "sfx": {
+    "ding": "Tiếng chuông bật bóng đèn ý tưởng sáng chói",
+    "pop": "Tiếng bật nhẹ khi hiện biểu tượng hoặc mũi tên minh họa",
+    "whoosh": "Tiếng gió vút khi chuyển cảnh hoặc tăng tốc",
+    "buzz": "Tiếng báo hiệu vui khi bác bỏ một hiểu lầm thường gặp"
+  }
+}

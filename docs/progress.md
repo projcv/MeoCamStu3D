@@ -9,9 +9,9 @@
 | M2 | TTS, alignment, timeline, mix | PASS (39/39 tests + fake CLI) | PASS (4/4 PASS, 0 FAIL, 0 NOT RUN; owner approved) | **Done** |
 | M3a | Character rig and character sheet | PASS (upgraded to 2D-in-3D painted head + regression test) | Script 3/3 PASS; 2 visual fixes applied (re-verified in `m3b-check.ps1`) | **Fixed (re-verified with M3b)** |
 | M3b | Playwright engine; `cartoon-3d` (30s MP4) | PASS (54/54 tests + FFmpeg/ffprobe QA) | PASS & Approved by owner ("sang m4 đi"; noodle limbs + framing + GPU fixes applied) | **Done** |
-| M4 | End-to-end CLI with resume/cancel; external agent guide test | PASS (unit + integration + real FFmpeg resume/cancel tests; Playwright Chromium NOT RUN in sandbox) | Pending (`scripts/windows/m4-check.ps1`) | Awaiting owner Windows run & approval |
-| M5 | Web UI (Section 11) | Not started | — | Pending |
-| M6 | `stickman` skill | Not started | — | Pending |
+| M4 | End-to-end CLI with resume/cancel; external agent guide test | PASS (63/63 tests + real FFmpeg resume/cancel tests) | PASS & Approved by owner ("Triển khai M5 đi") | **Done** |
+| M5 | Web UI Editing Bench + local Fastify API/SSE server (Section 11 & 12) | PASS (67/67 tests + Vite build + live server) | Approved by owner ("tiếp tục mục M6") | **Done** |
+| M6 | `stickman` skill (Canvas2D, zero core changes) | PASS (unit + Section 7 frame-sweep + determinism + unchanged-core server tests; Playwright Canvas2D MP4 NOT RUN in sandbox) | Pending (`scripts/windows/m6-check.ps1`) | Awaiting owner Windows run & approval |
 | M7 | Optional Gemini mode | Not started | — | Pending |
 | M8 | Remotion adapter + `motion-graphic` | Not started | — | Pending |
 
@@ -67,4 +67,38 @@
   - `packages/parser/tests/guide-agent-loop.test.ts`
   - `scripts/windows/m4-check.ps1` (ASCII-safe PowerShell 5.1; tests no-API-key mode, guide/copy-errors, real Windows `taskkill` mid-render, `studio:status` `interrupted` recovery, and chunk/audio cache resume).
   - `docs/test-m4.vi.md`
+
+---
+
+## M5 — Web UI Editing Bench & Local Fastify API/SSE Server (2026-12-23)
+
+### M5 Deliverables Created
+- **Local Fastify API & SSE Server (`apps/server`):**
+  - Strictly enforces Host and Origin checks (localhost-only by default; preview host opt-in when running in AI Studio container) and confines all project/media file reads to `projects/<slug>/` with trailing `path.sep` boundary checks.
+  - Project CRUD, optimistic `expectedVersion` save conflict (`409`), live draft validation + `--copy-errors` text, guide export, character & still approvals, settings (never stores or returns `GEMINI_API_KEY`), live `studio:doctor` system check, SSE job progress/log streaming, graceful cancel & cache resume, HTTP `Range` (`206`) media streaming for WAV/PNG/MP4, and startup recovery of crashed `interrupted` jobs.
+  - Unified launcher (`scripts/studio.ts`) for both `pnpm studio:ui` (`127.0.0.1:4310`, auto-incrementing on collision) and AI Studio preview (`0.0.0.0:3000`).
+- **Editing Bench Web UI (`apps/web`):**
+  - React 19 + Tailwind CSS v4 with exact Section 11.2 Light & Dark design tokens and self-hosted Be Vietnam Pro font.
+  - All 8 screens: Videos, New Video (no-API-key Copy Guide + live drop/paste validation), Editing Bench (`Script` with line numbers + red gutter + catalog ID autocomplete + per-line audio, `Stills` 9:16 contact sheet + keyboard lightbox, `Render` live SSE progress/ETA/logs + cancel/resume + built-in MP4 player), Characters, Skills, and Settings (theme toggle + system check).
+  - Live 9:16 sandboxed `PreviewPane` synced with bottom duration-proportional `ShotTimeline` and keyboard shortcuts (`Space`, `←`/`→`, `Shift+←`/`Shift+→`, `Ctrl/Cmd+S`).
+- **Sandbox Verification & Windows Pack:**
+  - Sandbox: `npm run build` (Vite bundle + `tsc --noEmit`) **PASS**, `vitest run` **67/67 PASS** (15 files), `bun install --dry-run` **PASS**.
+  - `NOT RUN` in Linux sandbox: Playwright Chromium UI E2E (`scripts/m5-ui-e2e.ts`) and full Windows browser flow (`pnpm studio:ui`).
+  - Windows pack: `scripts/windows/m5-check.ps1` (strictly ASCII-safe) & `docs/test-m5.vi.md`.
+
+---
+
+## M6 — `stickman` Skill Added Without Changing Core (2026-12-23)
+
+### M6 Deliverables Created
+- **Skill Package (`skills/stickman/` — zero changes to `packages/*` or `apps/*`):**
+  - `skill.json` (`id: "stickman"`, `engine: "playwright"`, `aspect: ["9:16"]`), `SKILL.md`, `prompt.md`, `catalog.json` (3 layered scenes: `whiteboard`, `notebook`, `street`; 3 cameras: `wide`, `medium`, `closeup`; 2 actors: `meo`, `ban`; 8 actions: `idle`, `talk`, `point`, `think`, `celebrate`, `shrug`, `run`, `wave`; 5 emotions; 4 SFX callouts).
+  - Pure deterministic Canvas2D runtime (`web/scenes.mjs`, `web/stickman-rig.mjs`, `web/scene-runtime.mjs`, `web/index.html`) using shared offline Be Vietnam Pro fonts and caption layout from `packages/shared-scene`.
+  - Runnable 30s Vietnamese explainer example (`examples/vi-sao-troi-xanh-30s.md`).
+- **Sandbox Verification & Windows Pack:**
+  - Sandbox: `vitest run` **72/72 PASS** (16 files, including `scripts/lib/stickman-skill.test.ts` covering discovery, parser, guide export, 0 Section 7 failures across all 8 shots / 3 scenes / 3 cameras, strict determinism, and unchanged-core Fastify server integration), `studio:validate` **PASS**, `compile_applet` + `lint_applet` **PASS**, `bun install --dry-run` **PASS**.
+  - `NOT RUN` in Linux sandbox: Playwright Chromium Canvas2D MP4 render + real VieNeu TTS/ASR on Windows (`scripts/windows/m6-check.ps1`).
+  - Windows pack: `scripts/windows/m6-check.ps1` (strictly ASCII-safe) & `docs/test-m6.vi.md`.
+
+
 

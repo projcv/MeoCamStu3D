@@ -12,7 +12,9 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "tsx scripts/dev-preview.ts",
+    "dev": "tsx scripts/studio.ts",
+    "studio:ui": "tsx scripts/studio.ts",
+    "studio:ui-e2e": "tsx scripts/m5-ui-e2e.ts",
     "studio:doctor": "tsx scripts/doctor.ts",
     "studio:validate": "tsx scripts/validate.ts",
     "studio:guide": "tsx scripts/guide.ts",
@@ -27,7 +29,7 @@
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build": "tsc --noEmit"
+    "build": "npm --prefix apps/web run build && tsc --noEmit"
   },
   "devDependencies": {
     "@fontsource/be-vietnam-pro": "5.3.1",
