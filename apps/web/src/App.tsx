@@ -860,6 +860,8 @@ export function App() {
             channels={channels}
             defaultSkill={settings?.defaultSkill ?? "cartoon-3d"}
             defaultChannel={settings?.defaultChannel ?? "meo-cam"}
+            hasGeminiKey={Boolean(settings?.hasGeminiKey)}
+            geminiModelMain={settings?.geminiModelMain}
             onCreateProject={handleCreateProject}
             onCreateFromExample={handleCreateExample}
             onNotify={notify}

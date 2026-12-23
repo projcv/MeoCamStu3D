@@ -23,6 +23,7 @@
     "studio:render": "tsx scripts/render.ts",
     "studio:build": "tsx scripts/build.ts",
     "studio:status": "tsx scripts/status.ts",
+    "studio:idea": "tsx scripts/idea.ts",
     "spike:webgl": "tsx scripts/spikes/webgl-spike.ts",
     "spike:ffmpeg": "tsx scripts/spikes/ffmpeg-spike.ts",
     "typecheck": "tsc --noEmit",
@@ -33,6 +34,7 @@
   },
   "devDependencies": {
     "@fontsource/be-vietnam-pro": "5.3.1",
+    "@meocam/llm": "workspace:*",
     "@meocam/parser": "workspace:*",
     "@meocam/pipeline": "workspace:*",
     "@meocam/render": "workspace:*",
@@ -46,5 +48,8 @@
     "tsx": "4.23.16",
     "typescript": "7.1.2",
     "vitest": "4.1.12"
+  },
+  "dependencies": {
+    "@google/genai": "3.12.0"
   }
 }

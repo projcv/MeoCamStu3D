@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
+import { LlmError } from "@meocam/llm";
 import { resolveSharedSceneAsset } from "@meocam/shared-scene";
 import {
   isAllowedHost,
@@ -81,6 +82,13 @@ function sendMediaFileWithRange(req: FastifyRequest, reply: FastifyReply, filePa
 }
 
 function handleServiceError(err: unknown, reply: FastifyReply) {
+  if (err instanceof LlmError) {
+    return reply.code(err.statusCode).send({
+      error: err.message,
+      code: err.code,
+      hint: err.hint,
+    });
+  }
   if (err instanceof NotFoundError) {
     return reply.code(404).send({ error: err.message });
   }
@@ -126,7 +134,7 @@ export async function createStudioServer(
   // --- Health ---
   app.get("/health", async () => ({
     ok: true,
-    milestone: "M5",
+    milestone: "M7",
     app: "Méo Cam Studio",
   }));
 
@@ -187,6 +195,66 @@ export async function createStudioServer(
         stats: result.stats,
         bundle: result.bundle,
         copyErrorsText,
+      };
+    } catch (err) {
+      return handleServiceError(err, reply);
+    }
+  });
+
+  // --- Optional Gemini Mode (M7, strictly server-side API key) ---
+  app.post("/api/gemini/generate", async (req, reply) => {
+    try {
+      const body = (req.body ?? {}) as {
+        idea?: unknown;
+        skillId?: unknown;
+        channelId?: unknown;
+        useCache?: unknown;
+        createProject?: unknown;
+      };
+      if (typeof body.idea !== "string" || !body.idea.trim()) {
+        throw new BadRequestError("Vui lòng nhập ý tưởng video (chuỗi không rỗng).");
+      }
+      if (body.idea.trim().length > 1000) {
+        throw new BadRequestError("Ý tưởng video quá dài (tối đa 1000 ký tự).");
+      }
+
+      const result = await service.generateFromIdea({
+        idea: body.idea,
+        skillId: typeof body.skillId === "string" && body.skillId.trim() ? body.skillId.trim() : undefined,
+        channelId: typeof body.channelId === "string" && body.channelId.trim() ? body.channelId.trim() : undefined,
+        useCache: typeof body.useCache === "boolean" ? body.useCache : true,
+        createProject: typeof body.createProject === "boolean" ? body.createProject : false,
+      });
+
+      if (!result.ok) {
+        return reply.code(422).send({
+          ok: false,
+          error: `Gemini chưa tạo được kịch bản hợp lệ sau ${result.repairsUsed} vòng sửa lỗi.`,
+          model: result.model,
+          skillId: result.skillId,
+          channelId: result.channelId,
+          sourceMd: result.sourceMd,
+          errors: result.errors,
+          warnings: result.warnings,
+          copyErrorsText: result.copyErrorsText,
+          roundsUsed: result.roundsUsed,
+          repairsUsed: result.repairsUsed,
+          cached: result.cached,
+        });
+      }
+
+      return {
+        ok: true,
+        model: result.model,
+        skillId: result.skillId,
+        channelId: result.channelId,
+        sourceMd: result.sourceMd,
+        stats: result.stats,
+        warnings: result.warnings,
+        roundsUsed: result.roundsUsed,
+        repairsUsed: result.repairsUsed,
+        cached: result.cached,
+        project: result.project ?? null,
       };
     } catch (err) {
       return handleServiceError(err, reply);

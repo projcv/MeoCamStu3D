@@ -3,6 +3,12 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import path from "node:path";
 import {
+  generateVideoFromIdea,
+  getGeminiEnvStatus,
+  type GenerateIdeaResult,
+  type LlmProvider,
+} from "@meocam/llm";
+import {
   formatErrorsForAuthor,
   generateAuthorGuide,
   loadChannels,
@@ -132,6 +138,7 @@ export interface StudioServiceOptions {
   projectsRoot?: string | undefined;
   ttsProviderFactory?: ((fakeAudio: boolean) => { ttsProvider?: TtsProvider; alignProvider?: AlignProvider }) | undefined;
   renderEngineFactory?: (() => RenderEngine) | undefined;
+  llmProviderFactory?: (() => LlmProvider) | undefined;
 }
 
 const DEFAULT_SETTINGS: StudioSettings = {
@@ -200,6 +207,7 @@ export class StudioService {
   private readonly events = new EventEmitter();
   private readonly ttsProviderFactory?: StudioServiceOptions["ttsProviderFactory"];
   private readonly renderEngineFactory?: StudioServiceOptions["renderEngineFactory"];
+  private readonly llmProviderFactory?: StudioServiceOptions["llmProviderFactory"];
 
   constructor(opts: StudioServiceOptions) {
     this.workspaceRoot = path.resolve(opts.workspaceRoot);
@@ -207,6 +215,7 @@ export class StudioService {
     this.settingsPath = path.join(this.workspaceRoot, ".meocam-settings.json");
     this.ttsProviderFactory = opts.ttsProviderFactory;
     this.renderEngineFactory = opts.renderEngineFactory;
+    this.llmProviderFactory = opts.llmProviderFactory;
     this.events.setMaxListeners(100);
 
     fs.mkdirSync(this.projectsRoot, { recursive: true });
@@ -227,6 +236,7 @@ export class StudioService {
     projectsRoot: string;
     workspaceRoot: string;
     hasGeminiKey: boolean;
+    geminiModelMain: string;
   } {
     const saved = readJsonIfExists<Partial<StudioSettings>>(this.settingsPath) ?? {};
     const merged: StudioSettings = {
@@ -240,11 +250,13 @@ export class StudioService {
           : DEFAULT_SETTINGS.chunkSize,
       useFakeAudio: Boolean(saved.useFakeAudio),
     };
+    const geminiEnv = getGeminiEnvStatus();
     return {
       ...merged,
       projectsRoot: this.projectsRoot,
       workspaceRoot: this.workspaceRoot,
-      hasGeminiKey: Boolean(process.env["GEMINI_API_KEY"]?.trim()),
+      hasGeminiKey: geminiEnv.hasGeminiKey,
+      geminiModelMain: geminiEnv.modelMain,
     };
   }
 
@@ -298,6 +310,30 @@ export class StudioService {
     }
     const guide = generateAuthorGuide({ skill, channel });
     return { skillId, channelId, guide };
+  }
+
+  async generateFromIdea(input: {
+    idea: string;
+    skillId?: string | undefined;
+    channelId?: string | undefined;
+    useCache?: boolean | undefined;
+    createProject?: boolean | undefined;
+  }): Promise<GenerateIdeaResult & { project?: ReturnType<StudioService["getProjectDetail"]> | undefined }> {
+    const result = await generateVideoFromIdea({
+      idea: input.idea,
+      workspaceRoot: this.workspaceRoot,
+      skillId: input.skillId,
+      channelId: input.channelId,
+      maxRepairs: 2,
+      useCache: input.useCache ?? true,
+      provider: this.llmProviderFactory?.(),
+    });
+
+    if (result.ok && input.createProject) {
+      const project = this.createProject({ sourceMd: result.sourceMd });
+      return { ...result, project };
+    }
+    return result;
   }
 
   listSkillsSummary() {

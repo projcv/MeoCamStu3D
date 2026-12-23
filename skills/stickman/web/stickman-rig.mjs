@@ -497,12 +497,14 @@ export function drawStickmanActor(ctx, pose) {
       ctx.stroke();
     }
   } else if (pose.action === "think") {
-    const qy = hy - r * 1.55 + Math.sin(pose.timeSec * 4) * 6 * s;
+    const isBunny = profile.style === "bunny";
+    const qx = hx + pose.facing * r * (isBunny ? 1.18 : 0.82);
+    const qy = hy - r * (isBunny ? 1.96 : 1.62) + Math.sin(pose.timeSec * 4) * 6 * s;
     ctx.fillStyle = profile.accent;
     ctx.font = `800 ${Math.round(52 * s)}px "Be Vietnam Pro", sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("?", hx + pose.facing * r * 0.75, qy);
+    ctx.fillText("?", qx, qy);
   } else if (pose.action === "celebrate") {
     ctx.strokeStyle = "#F5B82E";
     ctx.lineWidth = 6 * s;

@@ -297,6 +297,26 @@ export interface StudioSettingsData {
   projectsRoot: string;
   workspaceRoot: string;
   hasGeminiKey: boolean;
+  geminiModelMain?: string;
+}
+
+export interface GeminiGenerateResponse {
+  ok: boolean;
+  model: string;
+  skillId: string;
+  channelId: string;
+  sourceMd: string;
+  stats?: {
+    lineCount: number;
+    shotCount: number;
+    wordCount: number;
+    estimatedDurationSec: number;
+  };
+  warnings?: ValidationDiagnostic[];
+  roundsUsed: number;
+  repairsUsed: number;
+  cached: boolean;
+  project?: ProjectDetail | null;
 }
 
 export interface DoctorCheckItem {

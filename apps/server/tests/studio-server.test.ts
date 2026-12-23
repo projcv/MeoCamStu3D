@@ -256,7 +256,7 @@ describe("M5 Local Studio Fastify Server", () => {
         headers: { host: "127.0.0.1:4310" },
       });
       expect(healthOk.statusCode).toBe(200);
-      expect(healthOk.json()).toMatchObject({ ok: true, milestone: "M5" });
+      expect(healthOk.json()).toMatchObject({ ok: true, milestone: "M7" });
 
       // Forged Host header rejected (DNS rebinding protection)
       const forgedHost = await app.inject({
@@ -605,6 +605,108 @@ describe("M5 Local Studio Fastify Server", () => {
       }
     } finally {
       await s1.app.close();
+    }
+  });
+
+  it("serves M7 /api/gemini/generate with strict missing-key 503 and fake-provider repair + project creation", async () => {
+    const projectsRoot = makeTempProjectsDir();
+    const prevKey = process.env["GEMINI_API_KEY"];
+    delete process.env["GEMINI_API_KEY"];
+    const headers = { host: "127.0.0.1:4310" };
+
+    // 1. Without key and without injected provider -> returns 503 cleanly (never fakes output)
+    const { app: noKeyApp } = await createStudioServer({
+      workspaceRoot: WORKSPACE_ROOT,
+      projectsRoot,
+      allowPreviewHosts: false,
+    });
+    try {
+      const emptyIdea = await noKeyApp.inject({
+        method: "POST",
+        url: "/api/gemini/generate",
+        headers,
+        payload: { idea: "   " },
+      });
+      expect(emptyIdea.statusCode).toBe(400);
+
+      const missingKeyRes = await noKeyApp.inject({
+        method: "POST",
+        url: "/api/gemini/generate",
+        headers,
+        payload: { idea: "Vì sao mèo thích hộp giấy?", skillId: "stickman" },
+      });
+      expect(missingKeyRes.statusCode).toBe(503);
+      expect((missingKeyRes.json() as { code: string }).code).toBe("MISSING_API_KEY");
+    } finally {
+      await noKeyApp.close();
+      if (prevKey !== undefined) process.env["GEMINI_API_KEY"] = prevKey;
+    }
+
+    // 2. With injected fake provider -> repairs round-0 typo on round 1 and creates valid project
+    let calls = 0;
+    const { app: mockApp } = await createStudioServer({
+      workspaceRoot: WORKSPACE_ROOT,
+      projectsRoot,
+      allowPreviewHosts: false,
+      llmProviderFactory: () => ({
+        name: "fake-server-gemini",
+        async generateJson(req) {
+          calls += 1;
+          const scene = calls === 1 ? "unknown_scene_xyz" : "whiteboard";
+          return {
+            model: req.model,
+            retryCount: 0,
+            rawText: JSON.stringify({
+              title: "Mèo và hộp giấy",
+              shots: [
+                {
+                  title: "Khám phá hộp giấy",
+                  scene,
+                  camera: "wide",
+                  actors: [{ id: "meo", slot: "center", action: "wave", emotion: "happy" }],
+                  dialogue: [{ speaker: "meo", text: "Vì sao mèo nào cũng mê hộp giấy nhỉ?" }],
+                },
+                {
+                  title: "Giải thích ngắn gọn",
+                  scene: "street",
+                  camera: "closeup",
+                  actors: [{ id: "ban", slot: "center", action: "point", emotion: "calm" }],
+                  dialogue: [{ speaker: "ban", text: "Vì hộp giấy kín đáo, ấm áp và cực kỳ an toàn đó!" }],
+                },
+              ],
+            }),
+          };
+        },
+      }),
+    });
+
+    try {
+      const genRes = await mockApp.inject({
+        method: "POST",
+        url: "/api/gemini/generate",
+        headers,
+        payload: {
+          idea: "Vì sao mèo thích nằm trong hộp giấy?",
+          skillId: "stickman",
+          channelId: "meo-cam",
+          useCache: false,
+          createProject: true,
+        },
+      });
+      expect(genRes.statusCode).toBe(200);
+      const body = genRes.json() as {
+        ok: boolean;
+        repairsUsed: number;
+        sourceMd: string;
+        project: { slug: string; validation: { ok: boolean } } | null;
+      };
+      expect(body.ok).toBe(true);
+      expect(body.repairsUsed).toBe(1);
+      expect(body.sourceMd).toContain("skill: stickman");
+      expect(body.project?.slug).toBeTruthy();
+      expect(body.project?.validation.ok).toBe(true);
+    } finally {
+      await mockApp.close();
     }
   });
 });

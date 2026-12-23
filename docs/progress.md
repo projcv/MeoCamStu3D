@@ -11,8 +11,8 @@
 | M3b | Playwright engine; `cartoon-3d` (30s MP4) | PASS (54/54 tests + FFmpeg/ffprobe QA) | PASS & Approved by owner ("sang m4 đi"; noodle limbs + framing + GPU fixes applied) | **Done** |
 | M4 | End-to-end CLI with resume/cancel; external agent guide test | PASS (63/63 tests + real FFmpeg resume/cancel tests) | PASS & Approved by owner ("Triển khai M5 đi") | **Done** |
 | M5 | Web UI Editing Bench + local Fastify API/SSE server (Section 11 & 12) | PASS (67/67 tests + Vite build + live server) | Approved by owner ("tiếp tục mục M6") | **Done** |
-| M6 | `stickman` skill (Canvas2D, zero core changes) | PASS (unit + Section 7 frame-sweep + determinism + unchanged-core server tests; Playwright Canvas2D MP4 NOT RUN in sandbox) | Pending (`scripts/windows/m6-check.ps1`) | Awaiting owner Windows run & approval |
-| M7 | Optional Gemini mode | Not started | — | Pending |
+| M6 | `stickman` skill (Canvas2D, zero core changes) | PASS (72/72 tests) | PASS (4/4 PASS, 0 FAIL, 0 NOT RUN; `792 frames`, `26.40s`, `6.22 capFps`, `0.0107s` drift, `0` Section 7 failures; owner approved + `?` ear clearance polished) | **Done** |
+| M7 | Optional Gemini mode (`@meocam/llm`, `studio:idea`, `/api/gemini/generate`, Web UI panel) | PASS (Vitest fake-provider 5-idea + cache + 429 backoff + server tests + Vite build + `tsc --noEmit`; live Gemini API NOT RUN in sandbox) | Pending (`scripts/windows/m7-check.ps1`) | Awaiting owner Windows run & approval |
 | M8 | Remotion adapter + `motion-graphic` | Not started | — | Pending |
 
 ---
@@ -99,6 +99,28 @@
   - Sandbox: `vitest run` **72/72 PASS** (16 files, including `scripts/lib/stickman-skill.test.ts` covering discovery, parser, guide export, 0 Section 7 failures across all 8 shots / 3 scenes / 3 cameras, strict determinism, and unchanged-core Fastify server integration), `studio:validate` **PASS**, `compile_applet` + `lint_applet` **PASS**, `bun install --dry-run` **PASS**.
   - `NOT RUN` in Linux sandbox: Playwright Chromium Canvas2D MP4 render + real VieNeu TTS/ASR on Windows (`scripts/windows/m6-check.ps1`).
   - Windows pack: `scripts/windows/m6-check.ps1` (strictly ASCII-safe) & `docs/test-m6.vi.md`.
+- **Windows Owner Verification Results (M6, `2026-12-23 15:48 +07:00`):** **PASS (4/4 PASS, 0 FAIL, 0 NOT RUN)** — core 100% unchanged (`git status --short -- packages apps` empty), `72/72` Vitest tests PASS, `studio:validate` VALID, full Playwright Canvas2D + VieNeu TTS + faster-whisper + FFmpeg render: **`792 frames`**, **`26.40s`**, **`captureFps: 6.22`**, **`avDriftSec: 0.0107s`**, **`section7Qa.failedFrames: 0`**, **`deterministicCheck.match: true`**, **`videoQa.ok: true`**. Minor polish applied immediately after approval: lifted `ban`'s thinking `?` callout cleanly above/outward of the left bunny ear in `skills/stickman/web/stickman-rig.mjs`.
+
+---
+
+## M7 — Optional Gemini Mode (2026-12-23)
+
+### M7 Deliverables Created
+- **Server-Side LLM Package (`packages/llm` — `@meocam/llm`):**
+  - Replaceable `LlmProvider` contract + `GeminiLlmProvider` using `@google/genai@3.12.0` Interactions API (`ai.interactions.create`, `User-Agent: aistudio-build`, `store: false`, structured `response_format` JSON schema, reading `interaction.output_text`).
+  - Default free-tier friendly model from env: `GEMINI_MODEL_MAIN=gemini-helium` and `GEMINI_MODEL_FAST=gemini-3.5-flash-lite` (updated in `.env.example`), with safe zero-dependency local `.env` loader (`loadDotEnvIfPresent`) that never overwrites explicit shell env vars and never logs secrets.
+  - Exponential backoff retry on `429 RESOURCE_EXHAUSTED` and transient `5xx` errors; actionable Vietnamese error mapping for missing key, invalid key (`401`/`403`), retired/missing model (`404`), and quota (`429`) with automatic API key scrubbing (`sanitizeSecretsFromText`).
+  - Content-addressed atomic disk cache (`.cache/llm/`, gitignored) keyed by `(model, skillId, skillVersion, channelId, catalogHash, idea)` + re-validation against current skill catalog.
+  - Single-source validation loop (`generateVideoFromIdea`): serializes structured JSON to canonical `video.md`, validates with `parseVideoMarkdown()`, and runs up to **2 repair rounds** using `formatErrorsForAuthor()`.
+- **CLI, Server Route & Editing Bench Integration:**
+  - `pnpm studio:idea` (`scripts/idea.ts`): supports single-idea generation, `--batch-test` (5 Vietnamese ideas across `cartoon-3d` & `stickman`), `--project-dir`, and `--build` (idea → full MP4).
+  - Fastify server `POST /api/gemini/generate` (`apps/server/src/app.ts`) using strictly server-side `GEMINI_API_KEY`; returns clear `503` when unset and never masks failures with fake outputs.
+  - Optional **"Tạo kịch bản từ 1 dòng ý tưởng (Gemini)"** panel in `NewVideoScreen.tsx` (zero API key input fields; calls `/api/gemini/generate` via server proxy; keeps no-API-key Copy-Guide flow intact) + read-only active model display in `SettingsScreen.tsx`.
+- **Automated Tests & Windows Verification Pack:**
+  - `packages/llm/tests/gemini-mode.test.ts` (5 Vietnamese ideas converging in `<= 2` repairs, failure after `> 2` repairs, disk cache hits, Interactions API payload, 429 backoff retry, key scrubbing, `.env` loading).
+  - Server route tests added to `apps/server/tests/studio-server.test.ts`.
+  - `scripts/windows/m7-check.ps1` (strictly ASCII-safe PowerShell 5.1) & `docs/test-m7.vi.md`.
+
 
 
 

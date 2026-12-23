@@ -187,12 +187,12 @@ export function SettingsScreen({
               </div>
               <div className="rounded-[6px] border border-[var(--border)] bg-[var(--surface-subtle)] p-3">
                 <div className="text-[var(--muted)]">
-                  Gemini API key (dành cho M7, không bắt buộc)
+                  Chế độ Gemini (tùy chọn, chạy hoàn toàn ở máy chủ)
                 </div>
                 <div className="mt-1 font-medium text-[var(--ink)]">
                   {settings.hasGeminiKey
-                    ? "Đã cấu hình qua biến môi trường máy chủ"
-                    : "Chưa cấu hình — Studio vẫn chạy đầy đủ không cần API key"}
+                    ? `Đã kích hoạt · Model: ${settings.geminiModelMain ?? "gemini-helium"}`
+                    : "Chưa kích hoạt — Studio vẫn chạy đầy đủ không cần API key"}
                 </div>
               </div>
             </div>

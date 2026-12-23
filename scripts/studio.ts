@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { loadDotEnvIfPresent } from "@meocam/llm";
 import {
   SERVER_DEFAULT_HOST,
   SERVER_DEFAULT_PORT,
@@ -11,6 +12,7 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const workspaceRoot = path.resolve(__dirname, "..");
+loadDotEnvIfPresent(workspaceRoot);
 
 interface CliArgs {
   host?: string | undefined;

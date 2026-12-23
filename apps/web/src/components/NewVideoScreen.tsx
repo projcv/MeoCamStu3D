@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Check, Copy, FileUp, Sparkles } from "lucide-react";
+import { Check, Copy, FileUp, Loader2, Sparkles, Wand2 } from "lucide-react";
 import {
   copyTextToClipboard,
   fetchGuide,
+  generateFromIdea,
   validateDraft,
 } from "../api.ts";
 import type { ChannelSummary, SkillSummary, ValidationDiagnostic } from "../types.ts";
@@ -12,6 +13,8 @@ interface NewVideoScreenProps {
   channels: ChannelSummary[];
   defaultSkill: string;
   defaultChannel: string;
+  hasGeminiKey: boolean;
+  geminiModelMain?: string | undefined;
   onCreateProject: (sourceMd: string) => Promise<void>;
   onCreateFromExample: (skillId: string) => Promise<void>;
   onNotify: (msg: string) => void;
@@ -22,6 +25,8 @@ export function NewVideoScreen({
   channels,
   defaultSkill,
   defaultChannel,
+  hasGeminiKey,
+  geminiModelMain,
   onCreateProject,
   onCreateFromExample,
   onNotify,
@@ -46,6 +51,15 @@ export function NewVideoScreen({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
+
+  const [ideaInput, setIdeaInput] = useState("");
+  const [generatingIdea, setGeneratingIdea] = useState(false);
+  const [ideaError, setIdeaError] = useState<string | null>(null);
+  const [ideaMeta, setIdeaMeta] = useState<{
+    model: string;
+    repairsUsed: number;
+    cached: boolean;
+  } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -115,6 +129,37 @@ export function NewVideoScreen({
       setSubmitError(err instanceof Error ? err.message : String(err));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleGenerateFromIdea = async () => {
+    const trimmed = ideaInput.trim();
+    if (!trimmed || generatingIdea) return;
+    setGeneratingIdea(true);
+    setIdeaError(null);
+    try {
+      const res = await generateFromIdea({
+        idea: trimmed,
+        skillId,
+        channelId,
+        useCache: true,
+        createProject: false,
+      });
+      setSourceMd(res.sourceMd);
+      setIdeaMeta({
+        model: res.model,
+        repairsUsed: res.repairsUsed,
+        cached: res.cached,
+      });
+      onNotify(
+        res.cached
+          ? "Đã nạp kịch bản hợp lệ từ bộ nhớ đệm Gemini."
+          : `Gemini đã tạo xong kịch bản hợp lệ (${res.repairsUsed} vòng sửa lỗi).`,
+      );
+    } catch (err) {
+      setIdeaError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setGeneratingIdea(false);
     }
   };
 
@@ -217,6 +262,73 @@ export function NewVideoScreen({
               <pre className="max-h-60 overflow-y-auto rounded-[8px] border border-[var(--border)] bg-[var(--surface-subtle)] p-3 font-mono-code text-[11px] whitespace-pre-wrap text-[var(--ink)]">
                 {guideLoading ? "Đang tạo hướng dẫn..." : guideText}
               </pre>
+            )}
+          </section>
+
+          {/* Optional M7 Gemini Mode: 1-line idea to validated video.md (server-side key only) */}
+          <section className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-[var(--ink)]">
+                  Tùy chọn: Tạo kịch bản từ 1 dòng ý tưởng (Gemini)
+                </h2>
+                <p className="mt-0.5 text-xs text-[var(--muted)]">
+                  {hasGeminiKey
+                    ? `Model máy chủ: ${geminiModelMain ?? "gemini-helium"} · tự kiểm định theo danh mục skill (tối đa 2 vòng sửa) và lưu cache theo ý tưởng.`
+                    : "Chưa bật trên máy chủ — chế độ sao chép hướng dẫn phía trên vẫn hoạt động đầy đủ không cần API key."}
+                </p>
+              </div>
+              {ideaMeta && (
+                <div className="font-mono-code text-[11px] text-[var(--ok)]">
+                  {ideaMeta.model} · sửa {ideaMeta.repairsUsed}/2
+                  {ideaMeta.cached ? " · từ cache" : ""}
+                </div>
+              )}
+            </div>
+
+            {hasGeminiKey && (
+              <div className="space-y-2.5">
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input
+                    type="text"
+                    value={ideaInput}
+                    onChange={(e) => setIdeaInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && ideaInput.trim() && !generatingIdea) {
+                        e.preventDefault();
+                        void handleGenerateFromIdea();
+                      }
+                    }}
+                    maxLength={1000}
+                    placeholder="Ví dụ: Vì sao mèo hay ngủ ban ngày rồi chạy rầm rầm lúc nửa đêm?"
+                    aria-label="Ý tưởng video cho Gemini"
+                    className="h-9 flex-1 rounded-[6px] border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs text-[var(--ink)] placeholder:text-[var(--muted)]"
+                  />
+                  <button
+                    type="button"
+                    disabled={generatingIdea || !ideaInput.trim()}
+                    onClick={() => void handleGenerateFromIdea()}
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--surface-subtle)] px-4 text-xs font-semibold text-[var(--ink)] hover:border-[var(--accent)] disabled:opacity-50 whitespace-nowrap"
+                  >
+                    {generatingIdea ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Wand2 className="h-3.5 w-3.5" />
+                    )}
+                    <span>{generatingIdea ? "Gemini đang viết..." : "Tạo kịch bản từ ý tưởng"}</span>
+                  </button>
+                </div>
+
+                {ideaError && (
+                  <div className="rounded-[6px] border border-[var(--danger)]/40 bg-[var(--danger)]/10 px-3 py-2 text-xs text-[var(--danger)]">
+                    {ideaError}
+                  </div>
+                )}
+
+                <div className="text-[11px] text-[var(--muted)]">
+                  Lưu ý: nội dung gửi qua gói miễn phí có thể được dùng để cải thiện dịch vụ — không nhập dữ liệu riêng tư.
+                </div>
+              </div>
             )}
           </section>
 

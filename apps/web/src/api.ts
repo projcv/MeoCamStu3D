@@ -3,6 +3,7 @@ import type {
   ChannelSummary,
   CharacterItem,
   DoctorReportData,
+  GeminiGenerateResponse,
   ProjectDetail,
   ProjectSummaryItem,
   SkillSummary,
@@ -28,11 +29,13 @@ async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
     }
   }
   if (!res.ok) {
-    const errMsg =
-      data && typeof data === "object" && "error" in data && typeof (data as { error: unknown }).error === "string"
-        ? (data as { error: string }).error
+    const obj = data && typeof data === "object" ? (data as Record<string, unknown>) : null;
+    const baseMsg =
+      obj && typeof obj["error"] === "string"
+        ? obj["error"]
         : `Lỗi máy chủ (${res.status})`;
-    throw new Error(errMsg);
+    const hint = obj && typeof obj["hint"] === "string" && obj["hint"].trim() ? ` ${obj["hint"].trim()}` : "";
+    throw new Error(`${baseMsg}${hint}`);
   }
   return data as T;
 }
@@ -104,6 +107,19 @@ export async function validateDraft(sourceMd: string): Promise<{
 export async function fetchGuide(skillId: string, channelId: string): Promise<{ guide: string }> {
   const qs = new URLSearchParams({ skill: skillId, channel: channelId });
   return apiJson(`/api/guide?${qs.toString()}`);
+}
+
+export async function generateFromIdea(payload: {
+  idea: string;
+  skillId: string;
+  channelId: string;
+  useCache?: boolean;
+  createProject?: boolean;
+}): Promise<GeminiGenerateResponse> {
+  return apiJson<GeminiGenerateResponse>("/api/gemini/generate", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function fetchSkills(): Promise<SkillSummary[]> {

@@ -29,7 +29,8 @@ models/*
 *.pt
 *.safetensors
 
-# Temporary spike & test outputs
+# Temporary spike, cache & test outputs
+.cache/
 .tmp/
 tmp/
 coverage/

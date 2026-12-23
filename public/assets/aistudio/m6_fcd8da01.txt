@@ -1,0 +1,198 @@
+============================================================
+Méo Cam Studio - M6 Windows Verification Report (stickman)
+Timestamp      : 2026-12-23 15:48:27 +07:00
+Repo Root      : D:\99. New tool
+PSVersion      : 5.1.26100.10248
+GEMINI_API_KEY : <empty - no API key mode>
+============================================================
+
+------------------------------------------------------------
+STEP: Check 1: Verify core (packages/ & apps/) unchanged in git diff
+CMD : git status --short -- packages apps
+------------------------------------------------------------
+
+------------------------------------------------------------
+STEP: Check 2a: pnpm typecheck
+CMD : pnpm typecheck
+------------------------------------------------------------
+$ tsc --noEmit
+
+------------------------------------------------------------
+STEP: Check 2b: pnpm test
+CMD : pnpm test
+------------------------------------------------------------
+$ vitest run
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mD:/99. New tool[39m
+
+ [32m✓[39m packages/shared-scene/tests/character-rig.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 139[2mms[22m[39m
+ [32m✓[39m packages/schema/tests/schema.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32m✓[39m packages/parser/tests/guide-agent-loop.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 155[2mms[22m[39m
+ [32m✓[39m packages/parser/tests/parser.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 510[2mms[22m[39m
+ [32m✓[39m scripts/lib/windows-scripts.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m scripts/lib/webgl-assets.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m packages/timeline/tests/timeline.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m packages/shared-scene/tests/scenes-captions.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 955[2mms[22m[39m
+     [33m[2m✓[22m[39m evaluates EVERY shot of meo-va-ban-30s.md across 2 characters, 2 scenes, and 3 cameras with 0 Section 7 failures [33m 921[2mms[22m[39m
+ [32m✓[39m scripts/lib/doctor-core.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m scripts/lib/media-spike.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m packages/render/tests/render-engine.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 879[2mms[22m[39m
+     [33m[2m✓[22m[39m encodes real PNG frames + 48 kHz WAV into H.264 yuv420p MP4 and passes ffprobe Video QA [33m 855[2mms[22m[39m
+ [32m✓[39m scripts/lib/stickman-skill.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 917[2mms[22m[39m
+     [33m[2m✓[22m[39m works immediately through the unchanged local Studio server API & Preview asset route [33m 724[2mms[22m[39m
+ [32m✓[39m packages/pipeline/tests/job-manager.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 4447[2mms[22m[39m
+     [33m[2m✓[22m[39m cancels runAudioPipeline mid-voicing via AbortSignal, marks job cancelled, and preserves cached takes on resume [33m 4264[2mms[22m[39m
+ [32m✓[39m packages/render/tests/m4-resume-cancel.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 7844[2mms[22m[39m
+     [33m[2m✓[22m[39m cancels mid-render after chunk 0 without API key, then resumes reusing audio cache, stills & chunk 0 to produce valid MP4 [33m 5312[2mms[22m[39m
+     [33m[2m✓[22m[39m recovers from a hard-killed process (stale PID lock + rendering job.json) and completes video from chunk cache [33m 2529[2mms[22m[39m
+ [32m✓[39m packages/pipeline/tests/audio-pipeline.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 11650[2mms[22m[39m
+     [33m[2m✓[22m[39m restarts a dead worker once and succeeds on retry, then fails if it dies a second time [33m 472[2mms[22m[39m
+     [33m[2m✓[22m[39m produces vo.wav, mix.wav, words.json and re-synthesizes ONLY an edited line on re-run [33m 7983[2mms[22m[39m
+     [33m[2m✓[22m[39m retries up to 2 times on a new take when TTS produces silent audio (Section 10.1) [33m 2562[2mms[22m[39m
+     [33m[2m✓[22m[39m mixes voice with timed SFX and ducked background music at 48 kHz [33m 541[2mms[22m[39m
+ [32m✓[39m apps/server/tests/studio-server.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 11238[2mms[22m[39m
+     [33m[2m✓[22m[39m enforces Section 12 Host, Origin, path confinement, and secret non-disclosure [33m 881[2mms[22m[39m
+     [33m[2m✓[22m[39m supports full project CRUD, guide export, draft validation, optimistic locking, and approvals [33m 507[2mms[22m[39m
+     [33m[2m✓[22m[39m executes voice, stills, and render jobs and streams MP4 with HTTP Range 206 [33m 9560[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m      Tests [22m [1m[32m72 passed[39m[22m[90m (72)[39m
+[2m   Start at [22m 15:48:29
+[2m   Duration [22m 14.19s[2m (transform 2.39s, setup 0ms, import 13.40s, tests 38.88s, environment 4ms)[22m
+
+
+------------------------------------------------------------
+STEP: Check 3a: studio:validate stickman example
+CMD : pnpm -s studio:validate skills/stickman/examples/vi-sao-troi-xanh-30s.md
+------------------------------------------------------------
+$ tsx scripts/validate.ts skills/stickman/examples/vi-sao-troi-xanh-30s.md
+File     : D:\99. New tool\skills\stickman\examples\vi-sao-troi-xanh-30s.md
+Status   : VALID
+Stats    : 8 shots, 7 dialogue lines, 87 words, ~28.56s
+Project  : slug=vi-sao-bau-troi-co-mau-xanh | skill=stickman@1.0.0 | channel=meo-cam
+
+------------------------------------------------------------
+STEP: Check 3b: studio:guide stickman
+CMD : pnpm -s studio:guide stickman --channel meo-cam --out D:\99. New tool\.tmp\m6-check\guide-stickman.md
+------------------------------------------------------------
+$ tsx scripts/guide.ts stickman --channel meo-cam --out 'D:\99. New tool\.tmp\m6-check\guide-stickman.md'
+Guide written to D:\99. New tool\.tmp\m6-check\guide-stickman.md (8825 chars)
+
+------------------------------------------------------------
+STEP: Check 4: Full stickman build (TTS + Stills + Canvas2D MP4 + QA)
+CMD : pnpm studio:build skills/stickman/examples/vi-sao-troi-xanh-30s.md --project-dir D:\99. New tool\.tmp\m6-check\project --chunk-size 300 --json
+------------------------------------------------------------
+pnpm.exe : $ tsx scripts/build.ts skills/stickman/examples/vi-sao-troi-xanh-30s.md --project-dir 'D:\99. New 
+tool\.tmp\m6-check\project' --chunk-size 300 --json
+At C:\Users\Nam\AppData\Roaming\npm\pnpm.ps1:14 char:3
++   & "$basedir/node_modules/pnpm/pnpm.exe"   $args
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ($ tsx scripts/b...size 300 --json:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+{
+  "ok": true,
+  "cancelled": false,
+  "resumed": false,
+  "previousJobState": null,
+  "recoveredFromInterrupted": false,
+  "staleLockCleared": false,
+  "projectDir": "D:\\99. New tool\\.tmp\\m6-check\\project",
+  "slug": "vi-sao-bau-troi-co-mau-xanh",
+  "logFilePath": "D:\\99. New tool\\.tmp\\m6-check\\project\\logs\\build-2026-12-23T08-48-47-294Z-16092.log",
+  "warnings": [],
+  "preflight": {
+    "ok": true,
+    "freeDiskMb": 55706,
+    "freeRamMb": 9484,
+    "warnings": [],
+    "errors": []
+  },
+  "audio": {
+    "totalDurationSec": 26.4087,
+    "totalFrames": 792,
+    "synthesizedLines": 7,
+    "cachedLines": 0,
+    "alignedLines": 7,
+    "cachedAlignments": 0,
+    "lowConfidenceLines": 0
+  },
+  "stills": {
+    "ok": true,
+    "count": 8,
+    "dir": "D:\\99. New tool\\.tmp\\m6-check\\project\\stills",
+    "reused": false
+  },
+  "render": {
+    "ok": true,
+    "engine": "playwright",
+    "outMp4Path": "D:\\99. New tool\\.tmp\\m6-check\\project\\out.mp4",
+    "framesDir": "D:\\99. New tool\\.tmp\\m6-check\\project\\render\\frames",
+    "qaReportPath": "D:\\99. New tool\\.tmp\\m6-check\\project\\render\\qa-report.json",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "totalFrames": 792,
+    "chunkSize": 300,
+    "totalChunks": 3,
+    "chunksRendered": 3,
+    "chunksReused": 0,
+    "usesHardwareGpu": true,
+    "glVendor": "Canvas2D",
+    "glRenderer": "Chromium Canvas2D (2D Stickman Engine)",
+    "captureElapsedSec": 127.38,
+    "encodeElapsedSec": 16.8,
+    "totalElapsedSec": 144.97,
+    "captureFps": 6.22,
+    "deterministicCheck": {
+      "frame": 15,
+      "hashA": "50fe5c196ab4a3eb93f591b8fc5b99e781f369fd64ff29a97fb84469516a975d",
+      "hashB": "50fe5c196ab4a3eb93f591b8fc5b99e781f369fd64ff29a97fb84469516a975d",
+      "match": true
+    },
+    "videoQa": {
+      "ok": true,
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "pixFmt": "yuv420p",
+      "videoDurationSec": 26.4,
+      "audioDurationSec": 26.3893,
+      "avDriftSec": 0.0107,
+      "hasAudio": true,
+      "audioSampleRate": 48000,
+      "estimatedFrames": 792,
+      "blackDropouts": 0,
+      "issues": []
+    },
+    "section7Qa": {
+      "ok": true,
+      "inspectedFrames": 792,
+      "failedFrames": 0,
+      "wallPenetrations": 0,
+      "captionFaceOverlaps": 0,
+      "actorGeometryFailures": 0,
+      "protrudingEyeMeshesDetected": 0,
+      "anchorFailures": 0,
+      "sampleFailures": []
+    }
+  }
+}
+
+
+============================================================
+SUMMARY TABLE (PASS / FAIL / NOT RUN)
+============================================================
+Check                            | Status   | Note
+---------------------------------+----------+-----------------------------------------
+1. Core unchanged check          | PASS     | git status --short packages apps is empty
+2. Typecheck & unit tests        | PASS     | tsc --noEmit and vitest passed (incl. M6 stickman)
+3. Validate & guide export       | PASS     | vi-sao-troi-xanh-30s.md valid & guide-stickman.md exported
+4. Stickman 30s MP4 render       | PASS     | frames=792, capFps=6.22, drift=0.0107s, s7Fail=0, detMatch=True, videoQa=True
+------------------------------------------------------------
+Totals: PASS=4 | FAIL=0 | NOT RUN=0
+Artifacts generated:
+  1. Authoring guide : D:\99. New tool\.tmp\m6-check\guide-stickman.md
+  2. Shot stills     : D:\99. New tool\.tmp\m6-check\project\stills
+  3. Stickman MP4    : D:\99. New tool\.tmp\m6-check\project\out.mp4
+Report written to: D:\99. New tool\docs\reports\m6.txt
