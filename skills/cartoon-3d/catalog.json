@@ -19,7 +19,8 @@
     "right": "Vị trí bên phải khung hình"
   },
   "actors": {
-    "meo": "Méo Cam — nhân vật chính của kênh Méo Cam Studio"
+    "meo": "Méo Cam — nhân vật chính của kênh Méo Cam Studio",
+    "ban": "Bạn Nhỏ — nhân vật phụ ngẫu nhiên đồng hành cùng Méo Cam"
   },
   "actions": {
     "idle": "Đứng tự nhiên, cử động nhẹ",

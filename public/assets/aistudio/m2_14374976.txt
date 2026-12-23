@@ -1,0 +1,227 @@
+============================================================
+Méo Cam Studio - M2 Windows Verification Report
+Timestamp : 2026-12-23 11:18:54 +07:00
+Repo Root : D:\99. New tool
+PSVersion : 5.1.26100.10248
+============================================================
+
+------------------------------------------------------------
+STEP: Setup: pnpm install
+CMD : pnpm install
+------------------------------------------------------------
+
+dependencies:
++ @meocam/parser <- packages/parser  in @meocam/pipeline
++ @meocam/timeline <- packages/timeline  in @meocam/pipeline
+
+devDependencies:
++ @meocam/pipeline <- packages/pipeline
++ @meocam/timeline <- packages/timeline
+
+✓ Lockfile passes supply-chain policies
+· Lockfile is up to date, resolution step is skipped
+
+Done in 1.2s using pnpm v12.30.1
+
+------------------------------------------------------------
+STEP: Check 1a: pnpm typecheck
+CMD : pnpm typecheck
+------------------------------------------------------------
+$ tsc --noEmit
+
+------------------------------------------------------------
+STEP: Check 1b: pnpm test
+CMD : pnpm test
+------------------------------------------------------------
+$ vitest run
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mD:/99. New tool[39m
+
+ [32m✓[39m scripts/lib/windows-scripts.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m scripts/lib/media-spike.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m scripts/lib/doctor-core.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m scripts/lib/webgl-assets.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m packages/schema/tests/schema.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m packages/timeline/tests/timeline.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m packages/parser/tests/parser.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m packages/pipeline/tests/audio-pipeline.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 9853[2mms[22m[39m
+     [33m[2m✓[22m[39m produces vo.wav, mix.wav, words.json and re-synthesizes ONLY an edited line on re-run [33m 6993[2mms[22m[39m
+     [33m[2m✓[22m[39m retries up to 2 times on a new take when TTS produces silent audio (Section 10.1) [33m 2216[2mms[22m[39m
+     [33m[2m✓[22m[39m mixes voice with timed SFX and ducked background music at 48 kHz [33m 417[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m      Tests [22m [1m[32m39 passed[39m[22m[90m (39)[39m
+[2m   Start at [22m 11:18:57
+[2m   Duration [22m 10.79s[2m (transform 978ms, setup 0ms, import 2.01s, tests 10.05s, environment 2ms)[22m
+
+
+------------------------------------------------------------
+STEP: Check 2: studio:audio Run 1 (real VieNeu + faster-whisper + FFmpeg)
+CMD : pnpm studio:audio D:\99. New tool\skills\cartoon-3d\examples\meo-di-hoc-muon.md --project-dir D:\99. New tool\.tmp\m2-check\project --json
+------------------------------------------------------------
+pnpm.exe : $ tsx scripts/audio.ts 'D:\99. New tool\skills\cartoon-3d\examples\meo-di-hoc-muon.md' --project-dir 
+'D:\99. New tool\.tmp\m2-check\project' --json
+At C:\Users\Nam\AppData\Roaming\npm\pnpm.ps1:14 char:3
++   & "$basedir/node_modules/pnpm/pnpm.exe"   $args
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ($ tsx scripts/a...project' --json:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[tts] l1: synthesizing take 1 (attempt 1/3)...
+[tts] l1: ready (take 1, 2.3613s)
+[tts] l2: synthesizing take 1 (attempt 1/3)...
+[tts] l2: ready (take 1, 3.9822s)
+[tts] l3: synthesizing take 1 (attempt 1/3)...
+[tts] l3: ready (take 1, 3.7813s)
+[tts] l4: synthesizing take 1 (attempt 1/3)...
+[tts] l4: ready (take 1, 3.3174s)
+[tts] l5: synthesizing take 1 (attempt 1/3)...
+[tts] l5: ready (take 1, 3.2031s)
+[align] l1: transcribing and aligning...
+[align] l1: done (matchRatio=1)
+[align] l2: transcribing and aligning...
+[align] l2: done (matchRatio=0.4667 LOW_CONFIDENCE)
+[align] l3: transcribing and aligning...
+[align] l3: done (matchRatio=1)
+[align] l4: transcribing and aligning...
+[align] l4: done (matchRatio=1)
+[align] l5: transcribing and aligning...
+[align] l5: done (matchRatio=1)
+[mix] concatenating 10 audio segments into vo.wav...
+[mix] mixing and normalizing (-14 LUFS, TP < -1 dB) into mix.wav...
+{
+  "slug": "meo-cam-di-hoc-muon-nam-2026",
+  "projectDir": "D:\\99. New tool\\.tmp\\m2-check\\project",
+  "synthesizedLines": [
+    "l1",
+    "l2",
+    "l3",
+    "l4",
+    "l5"
+  ],
+  "cachedLines": [],
+  "alignedLines": [
+    "l1",
+    "l2",
+    "l3",
+    "l4",
+    "l5"
+  ],
+  "cachedAlignments": [],
+  "lowConfidenceLines": [
+    "l2"
+  ],
+  "voWavPath": "D:\\99. New tool\\.tmp\\m2-check\\project\\audio\\vo.wav",
+  "mixWavPath": "D:\\99. New tool\\.tmp\\m2-check\\project\\audio\\mix.wav",
+  "wordsJsonPath": "D:\\99. New tool\\.tmp\\m2-check\\project\\audio\\words.json",
+  "voProbe": {
+    "path": "D:\\99. New tool\\.tmp\\m2-check\\project\\audio\\vo.wav",
+    "durationSec": 22.0452,
+    "sampleRate": 48000,
+    "channels": 1,
+    "codecName": "pcm_s16le"
+  },
+  "mixProbe": {
+    "path": "D:\\99. New tool\\.tmp\\m2-check\\project\\audio\\mix.wav",
+    "durationSec": 22.0452,
+    "sampleRate": 48000,
+    "channels": 2,
+    "codecName": "pcm_s16le"
+  },
+  "totalDurationSec": 22.0453,
+  "totalFrames": 661,
+  "wordCount": 55,
+  "shotCount": 7
+}
+
+
+------------------------------------------------------------
+STEP: Check 3: studio:audio Run 2 (1-line edit -> expect ONLY l2 re-synthesized)
+CMD : pnpm studio:audio D:\99. New tool\.tmp\m2-check\edited-video.md --project-dir D:\99. New tool\.tmp\m2-check\project --json
+------------------------------------------------------------
+pnpm.exe : $ tsx scripts/audio.ts 'D:\99. New tool\.tmp\m2-check\edited-video.md' --project-dir 'D:\99. New 
+tool\.tmp\m2-check\project' --json
+At C:\Users\Nam\AppData\Roaming\npm\pnpm.ps1:14 char:3
++   & "$basedir/node_modules/pnpm/pnpm.exe"   $args
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ($ tsx scripts/a...project' --json:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[tts] l1: cache hit (take 1, 2.3613s)
+[tts] l2: synthesizing take 2 (attempt 1/3)...
+[tts] l2: ready (take 2, 3.6028s)
+[tts] l3: cache hit (take 1, 3.7813s)
+[tts] l4: cache hit (take 1, 3.3174s)
+[tts] l5: cache hit (take 1, 3.2031s)
+[align] l1: cache hit (matchRatio=1)
+[align] l2: transcribing and aligning...
+[align] l2: done (matchRatio=0.4667 LOW_CONFIDENCE)
+[align] l3: cache hit (matchRatio=1)
+[align] l4: cache hit (matchRatio=1)
+[align] l5: cache hit (matchRatio=1)
+[mix] concatenating 10 audio segments into vo.wav...
+[mix] mixing and normalizing (-14 LUFS, TP < -1 dB) into mix.wav...
+{
+  "slug": "meo-cam-di-hoc-muon-nam-2026",
+  "projectDir": "D:\\99. New tool\\.tmp\\m2-check\\project",
+  "synthesizedLines": [
+    "l2"
+  ],
+  "cachedLines": [
+    "l1",
+    "l3",
+    "l4",
+    "l5"
+  ],
+  "alignedLines": [
+    "l2"
+  ],
+  "cachedAlignments": [
+    "l1",
+    "l3",
+    "l4",
+    "l5"
+  ],
+  "lowConfidenceLines": [
+    "l2"
+  ],
+  "voWavPath": "D:\\99. New tool\\.tmp\\m2-check\\project\\audio\\vo.wav",
+  "mixWavPath": "D:\\99. New tool\\.tmp\\m2-check\\project\\audio\\mix.wav",
+  "wordsJsonPath": "D:\\99. New tool\\.tmp\\m2-check\\project\\audio\\words.json",
+  "voProbe": {
+    "path": "D:\\99. New tool\\.tmp\\m2-check\\project\\audio\\vo.wav",
+    "durationSec": 21.6658,
+    "sampleRate": 48000,
+    "channels": 1,
+    "codecName": "pcm_s16le"
+  },
+  "mixProbe": {
+    "path": "D:\\99. New tool\\.tmp\\m2-check\\project\\audio\\mix.wav",
+    "durationSec": 21.6658,
+    "sampleRate": 48000,
+    "channels": 2,
+    "codecName": "pcm_s16le"
+  },
+  "totalDurationSec": 21.6659,
+  "totalFrames": 650,
+  "wordCount": 55,
+  "shotCount": 7
+}
+
+
+============================================================
+SUMMARY TABLE (PASS / FAIL / NOT RUN)
+============================================================
+Check                            | Status   | Note
+---------------------------------+----------+-----------------------------------------
+Setup: pnpm install              | PASS     | Workspace links updated (timeline + pipeline)
+1. Typecheck & unit tests        | PASS     | tsc --noEmit and vitest passed
+2. Run 1: vo.wav + mix + words   | PASS     | 5 lines, vo=22.0452s (48kHz), words=55, lowConf=1
+3. Run 2: 1-line edit cache      | PASS     | Re-synthesized ONLY [l2]; cached 4 lines [l1,l3,l4,l5]
+------------------------------------------------------------
+Totals: PASS=4 | FAIL=0 | NOT RUN=0
+Audio outputs to listen to:
+  vo.wav    : D:\99. New tool\.tmp\m2-check\project\audio\vo.wav
+  mix.wav   : D:\99. New tool\.tmp\m2-check\project\audio\mix.wav
+  words.json: D:\99. New tool\.tmp\m2-check\project\audio\words.json
+Report written to: D:\99. New tool\docs\reports\m2.txt

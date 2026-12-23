@@ -35,7 +35,7 @@ function renderStatusPage(): string {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Méo Cam Studio — Trạng thái M2</title>
+  <title>Méo Cam Studio — Trạng thái M3a</title>
   <style>
     :root {
       --bg: #EEF0F3;
@@ -138,13 +138,13 @@ function renderStatusPage(): string {
   <div class="wrap">
     <header>
       <div class="brand"><span class="dot"></span>Méo Cam Studio</div>
-      <span class="tag">M2 — TTS, Alignment, Timeline &amp; Audio Mix</span>
+      <span class="tag">M3a — Character Rig &amp; Character Sheet</span>
     </header>
 
     <div class="panel" style="margin-bottom: 16px;">
       <h2>Trạng thái hiện tại</h2>
-      <p><strong>M0 và M1 đã hoàn thành</strong>. Dự án đang ở <strong>Milestone M2</strong> (<code>pnpm studio:audio</code>: VieNeu-TTS theo câu kèm cache &amp; retry, căn chỉnh <code>faster-whisper</code> ra <code>words.json</code>, ghép <code>vo.wav</code> và trộn chuẩn âm lượng <code>mix.wav</code>). Giao diện biên tập đầy đủ sẽ dựng ở <strong>M5</strong> theo <code>PLAN.md</code>.</p>
-      <p>Lệnh kiểm chứng M2 trên Windows PowerShell: <code>powershell -NoProfile -ExecutionPolicy Bypass -File ".\\scripts\\windows\\m2-check.ps1"</code></p>
+      <p><strong>M0, M1 và M2 đã hoàn thành</strong>. Dự án đang ở <strong>Milestone M3a</strong> (khung nhân vật 3D <code>meo</code> &amp; <code>ban</code> kèm bảng duyệt 3 góc × 5 cảm xúc + chớp mắt &amp; khẩu hình nói qua <code>pnpm studio:charsheet</code>). Giao diện biên tập đầy đủ sẽ dựng ở <strong>M5</strong> theo <code>PLAN.md</code>.</p>
+      <p>Lệnh kiểm chứng M3a trên Windows PowerShell: <code>powershell -NoProfile -ExecutionPolicy Bypass -File ".\\scripts\\windows\\m3a-check.ps1"</code></p>
     </div>
 
     <div class="grid">
@@ -173,7 +173,7 @@ const host = "0.0.0.0";
 const server = http.createServer((req, res) => {
   if (req.url === "/health") {
     res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify({ ok: true, milestone: "M2" }));
+    res.end(JSON.stringify({ ok: true, milestone: "M3a" }));
     return;
   }
 

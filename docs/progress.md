@@ -6,8 +6,8 @@
 |---|---|---|---|---|
 | M0 | Repo skeleton; `studio:doctor`; spikes (VieNeu, faster-whisper, WebGL, FFmpeg) | PASS | PASS (Run #3 confirmed all spikes + owner approved; `av` bumped to `18.1.1`) | **Done** |
 | M1 | Schemas, parser, `studio:validate`, guide export | PASS (29/29 tests) | PASS (6/6 PASS, 0 FAIL, 0 NOT RUN; owner approved `guide-cartoon-3d.md`) | **Done** |
-| M2 | TTS, alignment, timeline, mix | PASS (39/39 tests + fake CLI) | Pending (`scripts/windows/m2-check.ps1`) | Awaiting owner Windows run & approval |
-| M3a | Character rig and character sheet | Not started | — | Pending |
+| M2 | TTS, alignment, timeline, mix | PASS (39/39 tests + fake CLI) | PASS (4/4 PASS, 0 FAIL, 0 NOT RUN; owner approved) | **Done** |
+| M3a | Character rig and character sheet | PASS (44/44 tests; Playwright PNG NOT RUN in sandbox) | Pending (`scripts/windows/m3a-check.ps1`) | Awaiting owner Windows run & visual approval |
 | M3b | Playwright engine; `cartoon-3d` (30s MP4) | Not started | — | Pending |
 | M4 | End-to-end CLI with resume/cancel; external agent guide test | Not started | — | Pending |
 | M5 | Web UI (Section 11) | Not started | — | Pending |
@@ -32,43 +32,43 @@
 
 ## M1 — Schemas, Parser, `studio:validate`, Guide Export (Done — 2026-12-23)
 
-### Deliverables Created
-- **`packages/schema`**: `slug.ts`, `schemas.ts` (Zod 4 `4.6.7`), `json-schema.ts` (JSON Schema Draft 2020-12).
-- **`packages/parser`**: `loaders.ts`, `dialogue.ts`, `parser.ts` (safe YAML `yaml@2.9.1`, exact line numbers, suggestions), `guide.ts`.
-- **Examples & CLIs**: `skills/cartoon-3d/examples/meo-di-hoc-muon.md`, `broken-sample.md`, `pnpm studio:validate`, `pnpm studio:guide`.
 - **Windows Owner Verification Results (M1):** **PASS (6/6 PASS, 0 FAIL, 0 NOT RUN)** — `pnpm install`, `workers/asr av==18.1.1`, `typecheck & 29/29 tests`, valid example, broken sample exact lines, and Vietnamese `guide-cartoon-3d.md` export confirmed & approved by owner.
 
 ---
 
-## M2 — TTS, Alignment, Timeline & Audio Mix (2026-12-23)
+## M2 — TTS, Alignment, Timeline & Audio Mix (Done — 2026-12-23)
+
+- **Windows Owner Verification Results (M2, `2026-12-23 11:18 +07:00`):** **PASS (4/4 PASS, 0 FAIL, 0 NOT RUN)** — owner approved:
+  - `pnpm install`, `pnpm typecheck`, `pnpm test` (`39/39` passed on Windows).
+  - **Run 1 (real VieNeu + faster-whisper + FFmpeg):** synthesized 5 lines (`l1..l5`), `vo.wav = 22.0452s` (`48000 Hz` mono), `mix.wav = 22.0452s` (`48000 Hz` stereo), `words.json = 22.0453s` (`0.0001s` drift, `661 frames`, `55 words`, `7 shots`). `l1/l3/l4/l5` hit `matchRatio=1.0`; `l2` flagged `lowConfidence` (`0.4667`) because Whisper transcribed spoken year as digits `"2026"` while our aligner interpolated cleanly and kept display text `"2026"`.
+  - **Run 2 (1-line edit cache):** re-synthesized & re-aligned **ONLY `l2`** (`take 2`, `3.6028s`); cache-hit all 4 unchanged lines (`l1, l3, l4, l5`); updated `vo.wav` / `mix.wav` to `21.6658s` (`650 frames`).
+
+---
+
+## M3a — Character Rig & Character Sheet (2026-12-23)
 
 ### Deliverables Created
-- **`packages/schema`**: added `WavQualityMetricsSchema`, `AlignedWordSchema`, `LineAlignmentSchema`, `TimelineEventSchema`, `TimelineShotSchema`, `WordsJsonSchema` (+ `"words.schema.json"` export).
-- **`packages/timeline`**:
-  - `token-map.ts`: maps display tokens to spoken tokens (`[display|spoken]` overrides like `2026` -> 7 spoken words; strips `{tts: ...}` cues for alignment).
-  - `align.ts`: Needleman-Wunsch sequence alignment between `faster-whisper` ASR tokens and expected spoken tokens, linear interpolation of unmatched tokens, monotonic bounds enforcement, reverse mapping back to display tokens (captions always use script text), and low-confidence flagging.
-  - `timeline.ts`: `secondsToFrame()` and `buildTimeline()` outputting synchronized `words.json` + ordered `audioSegments` (lines, 0.3s pauses, and silent shots).
-- **`packages/pipeline`**:
-  - `atomic-fs.ts`: temp-file + retry-rename atomic writes (Windows lock safe).
-  - `wav-utils.ts`: PCM WAV analyzer and Section 10.1 quality checks (exists, non-silent, non-clipped, plausible duration for word count).
-  - `providers.ts` & `worker-client.ts`: `TtsProvider` / `AlignProvider` interfaces, deterministic `FakeTtsProvider` & `FakeAlignProvider`, plus long-lived `JsonLineWorkerProcess` (request ID, timeout, `PYTHONUTF8=1`, restart dead worker once then fail), `VieNeuTtsProvider` (preset + local `refAudio` voice cloning + placeholder fallback), and `FasterWhisperAlignProvider`.
-  - `tts-cache.ts`: SHA-256 cache keys (`spokenText`, `voice`, `refAudio`, `modelVersion`, `settings`, `take`), multi-take manifest (`audio/tts-cache.json`) keeping old takes on disk.
-  - `audio-mix.ts`: FFmpeg argument-array wrapper for conservative silence trimming (40ms lead / 60ms release), concatenation into 48 kHz `vo.wav`, and mixing + `-14 LUFS` / `TP < -1 dB` loudness normalization into 48 kHz `mix.wav` (with optional SFX + sidechain-ducked music) + `ffprobe` verification.
-  - `audio-pipeline.ts`: `runAudioPipeline()` orchestrating parse, per-line cached TTS (up to 2 retries on quality failure), cached ASR alignment, `words.json`, `vo.wav`, `mix.wav`, and `job.json` state updates.
-- **CLI & Windows Verification Pack**:
-  - `pnpm studio:audio <video.md> [--project-dir] [--voice] [--ref-audio] [--regenerate] [--fake] [--json]` (`scripts/audio.ts`).
-  - `scripts/windows/m2-check.ps1` (ASCII-safe PowerShell 5.1, supports `-Voice` / `-RefAudio`) and `docs/test-m2.vi.md`.
+- **Character Profiles & Catalog:**
+  - `channels/meo-cam/characters/meo-cam.json` (`meo` — Méo Cam) and `channels/meo-cam/characters/ban-nho.json` (`ban` — Bạn Nhỏ, supporting friend for 2-character scenes).
+  - Updated `skills/cartoon-3d/catalog.json` to register `ban` alongside `meo`.
+- **`packages/shared-scene`:**
+  - `browser/character-rig.mjs`: composite 3D Three.js character rig for `meo` (orange tabby cat in teal hoodie) and `ban` (cream-caramel bunny friend in blue sweater + sunny scarf). Face parts (curved eyes with iris/pupil/catchlights + upper/lower eyelids, eyebrows, cheek blush, muzzle puffs, nose, whiskers, resting + open speaking mouth + tongue) are child meshes attached directly to `headGroup` (Section 7). Feet sit flush at `y = 0.000` with world-space hand/foot/face anchors and `inspectGeometry(camera)`.
+  - `browser/character-presets.mjs`, `browser/easing.mjs` (deterministic blink & speech mouth curves), `browser/studio-lighting.mjs` (3-point studio lighting + `RoomEnvironment` PMREM + contact shadow).
+  - `local-assets.ts` (strict offline `http://meocam.local/` whitelist for Playwright) and `character-sheet-html.ts` (`2048×1720` PNG compositor rendering 3 allowed angles × 5 emotions + 4 verification panels: full-body grounding, blink closure, talking mouth front, talking mouth 3/4).
+- **CLI & Windows Verification Pack:**
+  - `pnpm studio:charsheet [--character meo|ban|all] [--out-dir <dir>] [--json]` (`scripts/character-sheet.ts`).
+  - `scripts/windows/m3a-check.ps1` (ASCII-safe PowerShell 5.1) and `docs/test-m3a.vi.md`.
 
-### Sandbox Verification Results (Linux, Node v22.24.0, FFmpeg 4.4.2)
+### Sandbox Verification Results (Linux, Node v22.24.0)
 
 | Check | Result | Measured Output / Notes |
 |---|---|---|
-| `pnpm install` (workspace links for `timeline` & `pipeline`) | PASS | `pnpm-lock.yaml` updated, supply-chain policies passed |
+| `pnpm install` (workspace links for `@meocam/shared-scene`) | PASS | `pnpm-lock.yaml` updated, supply-chain policies passed |
 | `pnpm typecheck` (`tsc --noEmit`) | PASS | 0 errors |
-| `pnpm test` (`vitest@4.1.12`) | PASS | 8 test files, **39/39 tests passed** (includes real FFmpeg e2e 1-line edit cache, take regeneration, quality retry, worker restart-once, SFX/music ducking mix, ASCII-safe `.ps1` regression) |
-| `pnpm studio:audio ... --fake --json` | PASS | `vo.wav` `22.9787s` (`48000 Hz` mono), `mix.wav` `22.9787s` (`48000 Hz` stereo), `words.json` `22.9786s` (`689 frames`, `55 words`, `7 shots`) |
-| Real VieNeu-TTS + faster-whisper M2 run & 1-line edit cache on Windows | NOT RUN | Sandbox lacks `uv`/Python 3.12 models; verified by `scripts/windows/m2-check.ps1` on Windows |
+| `pnpm test` (`vitest@4.1.12`) | PASS | 9 test files, **44/44 tests passed** (verified all 30 character × angle × emotion combinations pass head-attachment, camera-facing visibility, safe-area framing, `|groundOffsetY| <= 0.015`, blink/mouth animation, 6 actions, and local asset security) |
+| `pnpm studio:charsheet` (Playwright WebGL PNG generation) | NOT RUN | Sandbox lacks Playwright Chromium binary; verified by `scripts/windows/m3a-check.ps1` on Windows |
 
-### Windows Owner Verification Results (M2)
-- **Status:** Pending owner run of `scripts/windows/m2-check.ps1`.
+### Windows Owner Verification Results (M3a)
+- **Status:** Pending owner run of `scripts/windows/m3a-check.ps1` and visual approval of `character-sheet-meo.png` & `character-sheet-ban.png`.
+
 

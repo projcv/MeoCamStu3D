@@ -1,0 +1,9 @@
+{
+  "id": "ban",
+  "displayName": "Bạn Nhỏ",
+  "role": "supporting",
+  "description": "Nhân vật phụ ngẫu nhiên đồng hành cùng Méo Cam trong các tình huống giải thích, kể chuyện vui và đời thường.",
+  "allowedAngles": ["front", "three-quarter-left", "three-quarter-right"],
+  "defaultVoice": "PLACEHOLDER_OWNER_LOCAL_VOICE",
+  "visualNotes": "Nhân vật bạn thân tai dài màu kem-xanh dương, quàng khăn vàng nắng — dễ phân biệt với Méo Cam trên cùng khung hình."
+}
