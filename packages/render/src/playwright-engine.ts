@@ -74,12 +74,18 @@ interface InitializedPageSession {
   glRenderer: string;
 }
 
+export const PLAYWRIGHT_LAUNCH_ARGS: readonly string[] = [
+  "--use-gl=angle",
+  "--enable-webgl",
+  "--ignore-gpu-blocklist",
+];
+
 async function openInitializedSkillPage(
   project: RenderProjectInput,
 ): Promise<InitializedPageSession> {
   const browser = await chromium.launch({
     headless: true,
-    args: ["--enable-webgl", "--ignore-gpu-blocklist"],
+    args: [...PLAYWRIGHT_LAUNCH_ARGS],
   });
 
   try {
@@ -444,6 +450,7 @@ export class PlaywrightRenderEngine implements RenderEngine {
         manifest.completedChunks = Array.from(completedChunkSet).sort((a, b) => a - b);
         manifest.updatedAt = new Date().toISOString();
         writeJsonAtomic(manifestPath, manifest);
+        opts.onChunkComplete?.(range.index, ranges.length);
       }
 
       // If all chunks were reused from disk, still run a fast deterministic double-render check

@@ -32,7 +32,7 @@ export const CAMERA_PRESETS = {
     angleId: "front",
     yawRad: 0,
     fov: 34,
-    singleDist: 3.15,
+    singleDist: 3.60,
     multiDist: 4.95,
     targetY: 1.54,
     camHeightOffset: 0.08,
@@ -90,11 +90,18 @@ export function applyCameraPreset(camera, opts) {
     }
   }
 
-  // Slight extra headroom when a taller bunny character or thinking lightbulb is visible
+  // Extra headroom when taller bunny character, thinking lightbulb, or jumping actor is present
   const hasTallActor = actors.some((a) => a.id === "ban" || a.emotion === "thinking");
+  const hasJumpingActor = actors.some((a) => a.action === "jump");
   const distBase = effectiveActorCount >= 2 ? preset.multiDist : preset.singleDist;
-  const dist = distBase + (hasTallActor ? 0.22 : 0);
-  const targetY = preset.targetY + (hasTallActor && cameraId !== "wide" ? 0.05 : 0);
+  const dist =
+    distBase +
+    (hasTallActor ? 0.26 : 0) +
+    (hasJumpingActor ? (cameraId === "closeup" ? 0.55 : 0.30) : 0);
+  const targetY =
+    preset.targetY +
+    (hasTallActor && cameraId !== "wide" ? 0.06 : 0) +
+    (hasJumpingActor ? 0.14 : 0);
 
   // Subtle deterministic gentle breathing micro-drift (never causes clipping)
   const swayX = Math.sin(timeSec * 0.7) * 0.025;

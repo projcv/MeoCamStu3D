@@ -382,6 +382,48 @@ export function createCharacterRig(characterId = "meo", opts = {}) {
     headTexture.anisotropy = 4;
   }
 
+  // Painted 2D-on-3D jacket torso texture (clean vertical pinstripes + flat lapel chevron, ZERO protruding cones!)
+  let torsoTexture = null;
+  if (!opts.disableTextures && typeof document !== "undefined") {
+    const tc = document.createElement("canvas");
+    tc.width = 512;
+    tc.height = 256;
+    const tctx = tc.getContext("2d");
+    if (tctx) {
+      tctx.fillStyle = c.outfitMain;
+      tctx.fillRect(0, 0, 512, 256);
+
+      // Subtle vertical pinstripes across jacket front (x = 256 is dead-center front +Z)
+      tctx.fillStyle = c.outfitStripe;
+      tctx.globalAlpha = 0.72;
+      for (const ox of [-58, -28, 28, 58]) {
+        tctx.fillRect(256 + ox - 3, 28, 6, 200);
+      }
+      tctx.globalAlpha = 1.0;
+
+      // Subtle dark center zipper seam
+      tctx.fillStyle = c.ink;
+      tctx.fillRect(256 - 2, 24, 4, 210);
+
+      // Clean flat 2D graphic chest lapel accent on upper-right chest (flush on jacket, no 3D protrusion!)
+      tctx.fillStyle = c.outfitStripe;
+      tctx.beginPath();
+      tctx.moveTo(270, 56);
+      tctx.lineTo(318, 64);
+      tctx.lineTo(286, 118);
+      tctx.closePath();
+      tctx.fill();
+      tctx.strokeStyle = c.ink;
+      tctx.lineWidth = 4;
+      tctx.lineJoin = "round";
+      tctx.stroke();
+
+      torsoTexture = new THREE.CanvasTexture(tc);
+      torsoTexture.colorSpace = THREE.SRGBColorSpace;
+      torsoTexture.anisotropy = 4;
+    }
+  }
+
   // Stylized cartoon materials with crisp cel-like matte finish & varied roughness
   const materials = {
     outline: new THREE.MeshBasicMaterial({
@@ -415,6 +457,12 @@ export function createCharacterRig(characterId = "meo", opts = {}) {
       metalness: 0.02,
     }),
     outfitMain: new THREE.MeshStandardMaterial({
+      color: torsoTexture ? 0xffffff : new THREE.Color(c.outfitMain),
+      map: torsoTexture,
+      roughness: 0.84,
+      metalness: 0.02,
+    }),
+    outfitSleeve: new THREE.MeshStandardMaterial({
       color: new THREE.Color(c.outfitMain),
       roughness: 0.84,
       metalness: 0.02,
@@ -463,6 +511,131 @@ export function createCharacterRig(characterId = "meo", opts = {}) {
     bulbRay: new THREE.MeshBasicMaterial({ color: 0xfef08a }),
   };
 
+  /**
+   * Pre-allocated zero-GC flexible 2.5D noodle limb builder (smooth QuadraticBezier tube + matching ink outline).
+   * Deforms vertices in-place along (p0 -> p1 -> p2) so rubber-hose arms & legs bend seamlessly at any angle.
+   */
+  const _nP = new THREE.Vector3();
+  const _nT = new THREE.Vector3();
+  const _nN = new THREE.Vector3();
+  const _nB = new THREE.Vector3();
+  const _nRef = new THREE.Vector3();
+
+  function createNoodleTubePair(radius, outlineRadius, mainMat, outlineMat, segs = 14, radSegs = 10) {
+    const buildGeo = () => {
+      const ringCount = segs + 1;
+      const vertsPerRing = radSegs + 1;
+      const positions = new Float32Array(ringCount * vertsPerRing * 3);
+      const normals = new Float32Array(ringCount * vertsPerRing * 3);
+      const indices = [];
+      for (let i = 0; i < segs; i += 1) {
+        for (let j = 0; j < radSegs; j += 1) {
+          const a = i * vertsPerRing + j;
+          const b = (i + 1) * vertsPerRing + j;
+          const cIdx = (i + 1) * vertsPerRing + (j + 1);
+          const d = i * vertsPerRing + (j + 1);
+          indices.push(a, b, d, b, cIdx, d);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
+      geo.setIndex(indices);
+      return geo;
+    };
+
+    const mainGeo = buildGeo();
+    const outlineGeo = buildGeo();
+    const mainMesh = new THREE.Mesh(mainGeo, mainMat);
+    mainMesh.castShadow = true;
+    mainMesh.receiveShadow = true;
+    const outlineMesh = new THREE.Mesh(outlineGeo, outlineMat);
+    outlineMesh.castShadow = false;
+    outlineMesh.receiveShadow = false;
+
+    const container = new THREE.Group();
+    container.add(mainMesh, outlineMesh);
+
+    const writeTube = (geo, r, p0, p1, p2) => {
+      const posArr = geo.attributes.position.array;
+      const normArr = geo.attributes.normal.array;
+      const vertsPerRing = radSegs + 1;
+
+      // Initial parallel-transport reference frame
+      _nT.set(2 * (p1[0] - p0[0]), 2 * (p1[1] - p0[1]), 2 * (p1[2] - p0[2]));
+      if (_nT.lengthSq() < 1e-6) _nT.set(0, -1, 0);
+      _nT.normalize();
+      _nRef.set(0, 0, 1);
+      if (Math.abs(_nT.dot(_nRef)) > 0.92) _nRef.set(1, 0, 0);
+      _nB.crossVectors(_nT, _nRef).normalize();
+      _nN.crossVectors(_nB, _nT).normalize();
+
+      for (let i = 0; i <= segs; i += 1) {
+        const t = i / segs;
+        const inv = 1 - t;
+        // Point on Quadratic Bezier
+        const px = inv * inv * p0[0] + 2 * inv * t * p1[0] + t * t * p2[0];
+        const py = inv * inv * p0[1] + 2 * inv * t * p1[1] + t * t * p2[1];
+        const pz = inv * inv * p0[2] + 2 * inv * t * p1[2] + t * t * p2[2];
+
+        // Tangent
+        _nT.set(
+          2 * inv * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]),
+          2 * inv * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]),
+          2 * inv * (p1[2] - p0[2]) + 2 * t * (p2[2] - p1[2]),
+        );
+        if (_nT.lengthSq() < 1e-6) _nT.set(0, -1, 0);
+        _nT.normalize();
+
+        // Parallel transport normal to keep tube twist-free
+        const dot = _nN.dot(_nT);
+        _nN.addScaledVector(_nT, -dot);
+        if (_nN.lengthSq() < 1e-6) {
+          _nRef.set(0, 0, 1);
+          if (Math.abs(_nT.dot(_nRef)) > 0.92) _nRef.set(1, 0, 0);
+          _nN.crossVectors(_nT, _nRef).normalize();
+        } else {
+          _nN.normalize();
+        }
+        _nB.crossVectors(_nT, _nN).normalize();
+
+        // Slight soft taper at joints for clean 2.5D noodle silhouette
+        const ringR = r * (0.94 + 0.06 * Math.sin(t * Math.PI));
+
+        for (let j = 0; j <= radSegs; j += 1) {
+          const theta = (j / radSegs) * Math.PI * 2;
+          const cosT = Math.cos(theta);
+          const sinT = Math.sin(theta);
+          const nx = cosT * _nN.x + sinT * _nB.x;
+          const ny = cosT * _nN.y + sinT * _nB.y;
+          const nz = cosT * _nN.z + sinT * _nB.z;
+
+          const idx3 = (i * vertsPerRing + j) * 3;
+          posArr[idx3] = px + nx * ringR;
+          posArr[idx3 + 1] = py + ny * ringR;
+          posArr[idx3 + 2] = pz + nz * ringR;
+          normArr[idx3] = nx;
+          normArr[idx3 + 1] = ny;
+          normArr[idx3 + 2] = nz;
+        }
+      }
+
+      geo.attributes.position.needsUpdate = true;
+      geo.attributes.normal.needsUpdate = true;
+      geo.computeBoundingSphere();
+    };
+
+    return {
+      container,
+      mainMesh,
+      outlineMesh,
+      updateCurve(p0, p1, p2) {
+        writeTube(mainGeo, radius, p0, p1, p2);
+        writeTube(outlineGeo, outlineRadius, p0, p1, p2);
+      },
+    };
+  }
+
   const root = new THREE.Group();
   root.name = `character_${preset.id}`;
 
@@ -470,97 +643,90 @@ export function createCharacterRig(characterId = "meo", opts = {}) {
   bodyGroup.name = "bodyGroup";
   root.add(bodyGroup);
 
-  // --- LEGS & SNEAKERS (bottom of shoe soles mathematically flush at y = 0.000) ---
-  const createLeg = (side) => {
-    const hipGroup = new THREE.Group();
-    hipGroup.name = side < 0 ? "leftLeg" : "rightLeg";
-    hipGroup.position.set(side * 0.14, 0.44, 0);
+  // --- FLEXIBLE 2.5D NOODLE LEGS & CARTOON SHOES (sole bottom mathematically flush at y = 0.000) ---
+  const createNoodleLeg = (side) => {
+    const legGroup = new THREE.Group();
+    legGroup.name = side < 0 ? "leftLeg" : "rightLeg";
 
-    const legMesh = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.084, 0.20, 8, 14),
-      materials.pants,
-    );
-    legMesh.position.set(0, -0.15, 0);
-    legMesh.castShadow = true;
-    addInkOutline(legMesh, materials.outline, 1.07);
-    hipGroup.add(legMesh);
+    const tube = createNoodleTubePair(0.050, 0.062, materials.pants, materials.outline, 12, 10);
+    legGroup.add(tube.container);
 
+    // Smooth hip cap so noodle meets torso seamlessly
+    const hipCap = new THREE.Mesh(new THREE.SphereGeometry(0.054, 10, 8), materials.pants);
+    hipCap.position.set(side * 0.13, 0.45, 0);
+    legGroup.add(hipCap);
+
+    // Rounded cartoon sneaker positioned dynamically at ankle p2 (standing ankle y = 0.09 -> sole bottom y = 0.000!)
     const shoeGroup = new THREE.Group();
-    shoeGroup.position.set(0, -0.35, 0.04);
-
     const shoeBody = new THREE.Mesh(
-      new THREE.SphereGeometry(0.104, 16, 12),
+      new THREE.SphereGeometry(0.102, 16, 12),
       materials.shoeMain,
     );
-    shoeBody.scale.set(0.94, 0.65, 1.36);
-    shoeBody.position.set(0, 0.012, 0.01);
+    shoeBody.scale.set(0.92, 0.64, 1.32);
+    shoeBody.position.set(0, 0.012, 0.032);
     shoeBody.castShadow = true;
-    addInkOutline(shoeBody, materials.outline, 1.06);
+    addInkOutline(shoeBody, materials.outline, 1.07);
     shoeGroup.add(shoeBody);
 
-    // Sole bottom sits at local y = -0.09 -> world y = 0.44 - 0.35 - 0.09 = 0.000!
+    // Sole bottom sits at local y = -0.09 -> standing world y = 0.09 - 0.09 = 0.000!
     const sole = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.096, 0.10, 0.042, 16),
+      new THREE.CylinderGeometry(0.094, 0.098, 0.042, 16),
       materials.shoeSole,
     );
-    sole.scale.set(0.95, 1.0, 1.36);
-    sole.position.set(0, -0.069, 0.01);
+    sole.scale.set(0.93, 1.0, 1.32);
+    sole.position.set(0, -0.069, 0.032);
     sole.receiveShadow = true;
     shoeGroup.add(sole);
 
     const footAnchor = new THREE.Object3D();
     footAnchor.name = side < 0 ? "leftFootAnchor" : "rightFootAnchor";
-    footAnchor.position.set(0, -0.09, 0.01);
+    footAnchor.position.set(0, -0.09, 0.032);
     shoeGroup.add(footAnchor);
 
-    hipGroup.add(shoeGroup);
-    return { group: hipGroup, footAnchor };
+    legGroup.add(shoeGroup);
+
+    const hipPos = [side * 0.13, 0.45, 0];
+
+    function setCurve(mid, end, shoePitch = 0) {
+      tube.updateCurve(hipPos, mid, end);
+      shoeGroup.position.set(end[0], end[1], end[2]);
+      shoeGroup.rotation.set(shoePitch, side * 0.06, 0);
+      return {
+        p0: [hipPos[0], hipPos[1], hipPos[2]],
+        p1: [mid[0], mid[1], mid[2]],
+        p2: [end[0], end[1], end[2]],
+      };
+    }
+
+    return { group: legGroup, shoeGroup, footAnchor, setCurve };
   };
 
-  const leftLegObj = createLeg(-1);
-  const rightLegObj = createLeg(1);
+  const leftLegObj = createNoodleLeg(-1);
+  const rightLegObj = createNoodleLeg(1);
   bodyGroup.add(leftLegObj.group, rightLegObj.group);
 
-  // --- TORSO (Sporty dark striped jacket + bright collar matching reference!) ---
+  // --- TORSO (Smooth 2D-painted striped jacket + bright collar — ZERO protruding triangles!) ---
   const torsoGroup = new THREE.Group();
   torsoGroup.name = "torsoGroup";
   torsoGroup.position.set(0, 0.44, 0);
   bodyGroup.add(torsoGroup);
 
   const torsoMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(0.29, 24, 18),
+    new THREE.SphereGeometry(0.285, 28, 20),
     materials.outfitMain,
   );
-  torsoMesh.scale.set(1.02, 1.24, 0.90);
+  torsoMesh.rotation.y = -Math.PI / 2; // u = 0.50 centered strictly at front +Z!
+  torsoMesh.scale.set(0.88, 1.24, 1.02); // note X/Z swapped after -PI/2 Y rotation
   torsoMesh.position.set(0, 0.30, 0);
   torsoMesh.castShadow = true;
   torsoMesh.receiveShadow = true;
+  torsoMesh.name = "torsoJacket";
   addInkOutline(torsoMesh, materials.outline, 1.045);
   torsoGroup.add(torsoMesh);
 
-  // Signature vertical accent pinstripes on front of jacket (matching reference image!)
-  for (const sx of [-0.14, -0.05, 0.05, 0.14]) {
-    const stripe = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.012, 0.40, 4, 8),
-      materials.outfitStripe,
-    );
-    const zFront = Math.sqrt(Math.max(0.01, 0.26 * 0.26 - sx * sx * 0.72));
-    stripe.position.set(sx, 0.29, zFront);
-    torsoGroup.add(stripe);
-  }
-
-  // Asymmetric bright chest badge/lapel triangle accent (matching reference!)
-  const lapel = new THREE.Mesh(
-    new THREE.ConeGeometry(0.075, 0.13, 3),
-    materials.outfitStripe,
-  );
-  lapel.position.set(0.11, 0.43, 0.235);
-  lapel.rotation.set(0.25, 0.25, Math.PI + 0.15);
-  torsoGroup.add(lapel);
-
   // Bright ribbed collar around neck (orange for Meo, sunny yellow for Ban)
   const collar = new THREE.Mesh(
-    new THREE.TorusGeometry(0.19, 0.056, 12, 24),
+    new THREE.TorusGeometry(0.19, 0.054, 12, 24),
     materials.collar,
   );
   collar.rotation.x = Math.PI / 2;
@@ -591,15 +757,15 @@ export function createCharacterRig(characterId = "meo", opts = {}) {
       new THREE.Vector3(0, 0.42, -0.22),
     ]);
     const tailMesh = new THREE.Mesh(
-      new THREE.TubeGeometry(tailCurve, 16, 0.052, 10, false),
+      new THREE.TubeGeometry(tailCurve, 16, 0.048, 10, false),
       materials.tailMain,
     );
     tailMesh.castShadow = true;
-    addInkOutline(tailMesh, materials.outline, 1.12);
+    addInkOutline(tailMesh, materials.outline, 1.14);
     tailGroup.add(tailMesh);
 
     const tailTip = new THREE.Mesh(
-      new THREE.SphereGeometry(0.058, 12, 10),
+      new THREE.SphereGeometry(0.056, 12, 10),
       materials.tailTip,
     );
     tailTip.position.set(0, 0.43, -0.21);
@@ -615,52 +781,66 @@ export function createCharacterRig(characterId = "meo", opts = {}) {
     tailGroup.add(pomTail);
   }
 
-  // --- ARTICULATED ARMS & PAWS ---
-  const createArm = (side) => {
-    const shoulder = new THREE.Group();
-    shoulder.name = side < 0 ? "leftArm" : "rightArm";
-    shoulder.position.set(side * 0.30, 0.51, 0);
+  // --- FLEXIBLE 2.5D NOODLE ARMS & CARTOON MITTEN PAWS ---
+  const createNoodleArm = (side) => {
+    const armGroup = new THREE.Group();
+    armGroup.name = side < 0 ? "leftArm" : "rightArm";
 
-    const sleeve = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.070, 0.22, 8, 12),
-      materials.outfitMain,
-    );
-    sleeve.position.set(0, -0.14, 0);
-    sleeve.castShadow = true;
-    addInkOutline(sleeve, materials.outline, 1.08);
-    shoulder.add(sleeve);
+    const tube = createNoodleTubePair(0.044, 0.056, materials.outfitSleeve, materials.outline, 14, 10);
+    armGroup.add(tube.container);
 
-    const cuff = new THREE.Mesh(
-      new THREE.TorusGeometry(0.064, 0.022, 8, 14),
-      materials.collar,
-    );
-    cuff.rotation.x = Math.PI / 2;
-    cuff.position.set(0, -0.27, 0);
-    shoulder.add(cuff);
+    const shoulderPos = [side * 0.25, 0.49, 0.01];
+    const shoulderCap = new THREE.Mesh(new THREE.SphereGeometry(0.050, 10, 8), materials.outfitSleeve);
+    shoulderCap.position.set(shoulderPos[0], shoulderPos[1], shoulderPos[2]);
+    addInkOutline(shoulderCap, materials.outline, 1.16);
+    armGroup.add(shoulderCap);
 
-    const paw = new THREE.Mesh(
-      new THREE.SphereGeometry(0.074, 14, 12),
-      materials.skinPlain,
-    );
-    paw.scale.set(0.95, 1.04, 0.92);
-    paw.position.set(0, -0.34, 0.015);
+    // Cute rounded cartoon mitten paw + accent cuff band at wrist p2
+    const handGroup = new THREE.Group();
+    const cuff = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), materials.collar);
+    cuff.scale.set(1.0, 0.72, 1.0);
+    cuff.position.set(0, 0.025, 0);
+    handGroup.add(cuff);
+
+    const paw = new THREE.Mesh(new THREE.SphereGeometry(0.070, 14, 12), materials.skinPlain);
+    paw.scale.set(0.95, 1.05, 0.88);
+    paw.position.set(0, -0.03, 0.01);
     paw.castShadow = true;
-    addInkOutline(paw, materials.outline, 1.08);
-    shoulder.add(paw);
+    addInkOutline(paw, materials.outline, 1.10);
+    handGroup.add(paw);
 
     const handAnchor = new THREE.Object3D();
     handAnchor.name = side < 0 ? "leftHandAnchor" : "rightHandAnchor";
-    handAnchor.position.set(0, -0.35, 0.07);
-    shoulder.add(handAnchor);
+    handAnchor.position.set(0, -0.04, 0.05);
+    handGroup.add(handAnchor);
 
-    return { group: shoulder, handAnchor };
+    armGroup.add(handGroup);
+
+    function setCurve(mid, end) {
+      tube.updateCurve(shoulderPos, mid, end);
+      handGroup.position.set(end[0], end[1], end[2]);
+      // Align hand gently along end tangent (mid -> end)
+      const dx = end[0] - mid[0];
+      const dy = end[1] - mid[1];
+      const dz = end[2] - mid[2];
+      const angleZ = Math.atan2(dx, -dy);
+      const angleX = Math.atan2(dz, Math.max(0.05, Math.hypot(dx, dy)));
+      handGroup.rotation.set(angleX * 0.55, 0, clamp(angleZ, -Math.PI, Math.PI));
+      return {
+        p0: [shoulderPos[0], shoulderPos[1], shoulderPos[2]],
+        p1: [mid[0], mid[1], mid[2]],
+        p2: [end[0], end[1], end[2]],
+      };
+    }
+
+    return { group: armGroup, handGroup, handAnchor, setCurve };
   };
 
-  const leftArmObj = createArm(-1);
-  const rightArmObj = createArm(1);
+  const leftArmObj = createNoodleArm(-1);
+  const rightArmObj = createNoodleArm(1);
   torsoGroup.add(leftArmObj.group, rightArmObj.group);
 
-  // --- HEAD GROUP (2D-in-3D painted curved head + orange cat-ear beanie hat!) ---
+  // --- HEAD GROUP (2D-in-3D painted curved head + orange/blue beanie hat!) ---
   const headGroup = new THREE.Group();
   headGroup.name = "headGroup";
   headGroup.position.set(0, 1.07, 0);
@@ -684,7 +864,7 @@ export function createCharacterRig(characterId = "meo", opts = {}) {
   hatGroup.name = "hatGroup";
   headGroup.add(hatGroup);
 
-  // Dome cap sitting snugly over upper crown of head (theta: 0..0.415*PI leaves brow & eyes completely clear!)
+  // Dome cap sitting snugly over upper crown of head (theta: 0..0.42*PI leaves brow & eyes completely clear!)
   const hatDome = new THREE.Mesh(
     new THREE.SphereGeometry(0.474, 40, 22, 0, Math.PI * 2, 0, Math.PI * 0.42),
     materials.hatMain,
@@ -729,26 +909,26 @@ export function createCharacterRig(characterId = "meo", opts = {}) {
       addInkOutline(earMesh, materials.outline, 1.08);
       earPivot.add(earMesh);
     } else {
-      // Expressive long rounded bunny ears poking out of Ban Nho's blue beanie!
-      earPivot.position.set(side * 0.22, 0.37, -0.02);
-      earPivot.rotation.set(-0.08, side * -0.10, -side * 0.22);
+      // Expressive splayed bunny ears on Ban Nho's blue beanie — wide open center gap for thinking lightbulb!
+      earPivot.position.set(side * 0.27, 0.35, -0.02);
+      earPivot.rotation.set(-0.06, side * -0.08, -side * 0.38);
 
       const earOuter = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.092, 0.34, 10, 14),
+        new THREE.CapsuleGeometry(0.088, 0.33, 10, 14),
         materials.hatMain,
       );
       earOuter.scale.set(1.0, 1.0, 0.55);
-      earOuter.position.set(0, 0.24, 0);
+      earOuter.position.set(0, 0.23, 0);
       earOuter.castShadow = true;
       addInkOutline(earOuter, materials.outline, 1.08);
       earPivot.add(earOuter);
 
       const earInner = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.050, 0.22, 8, 10),
+        new THREE.CapsuleGeometry(0.048, 0.21, 8, 10),
         materials.collar,
       );
       earInner.scale.set(1.0, 1.0, 0.35);
-      earInner.position.set(0, 0.22, 0.036);
+      earInner.position.set(0, 0.21, 0.036);
       earPivot.add(earInner);
     }
     return earPivot;
@@ -758,10 +938,11 @@ export function createCharacterRig(characterId = "meo", opts = {}) {
   const rightEar = createHatEar(1);
   hatGroup.add(leftEar, rightEar);
 
-  // Cute signature idea lightbulb (visible during `thinking` emotion — straight from reference!)
+  // Cute signature idea lightbulb (visible during `thinking` emotion — raised cleanly above splayed bunny ears on ban!)
+  const bulbBaseY = preset.species === "bunny" ? 0.63 : 0.51;
   const lightbulbGroup = new THREE.Group();
   lightbulbGroup.name = "ideaLightbulb";
-  lightbulbGroup.position.set(0, 0.53, 0.02);
+  lightbulbGroup.position.set(0, bulbBaseY, 0.02);
   lightbulbGroup.visible = false;
 
   const bulbBase = new THREE.Mesh(
@@ -783,7 +964,7 @@ export function createCharacterRig(characterId = "meo", opts = {}) {
 
   // Subtle cartoon light rays around the bulb
   for (let ri = 0; ri < 5; ri += 1) {
-    const angle = (-Math.PI * 0.42) + (ri / 4) * (Math.PI * 0.84);
+    const angle = -Math.PI * 0.42 + (ri / 4) * (Math.PI * 0.84);
     const ray = new THREE.Mesh(new THREE.CapsuleGeometry(0.01, 0.045, 4, 6), materials.bulbRay);
     ray.position.set(Math.sin(angle) * 0.16, 0.14 + Math.cos(angle) * 0.15, 0);
     ray.rotation.z = -angle;
@@ -794,7 +975,7 @@ export function createCharacterRig(characterId = "meo", opts = {}) {
   // --- SURFACE LANDMARK ANCHORS (Attached directly to headGroup on the head skin contour!) ---
   const headTopAnchor = new THREE.Object3D();
   headTopAnchor.name = "headTopAnchor";
-  headTopAnchor.position.set(0, preset.species === "cat" ? 0.64 : 0.84, 0);
+  headTopAnchor.position.set(0, preset.species === "cat" ? 0.66 : 0.85, 0);
   headGroup.add(headTopAnchor);
 
   const chinBottomAnchor = new THREE.Object3D();
@@ -831,7 +1012,7 @@ export function createCharacterRig(characterId = "meo", opts = {}) {
   const baseEarRotL = leftEar.rotation.clone();
   const baseEarRotR = rightEar.rotation.clone();
 
-  // Track current logical facial state for unit tests & deterministic redraws
+  // Track current logical facial & noodle limb state for unit tests & 2.5D rigging control
   const faceState = {
     emotion: "calm",
     blink: 0,
@@ -839,6 +1020,13 @@ export function createCharacterRig(characterId = "meo", opts = {}) {
     lookX: 0,
     lookY: 0,
     faceMode: "painted-head-texture",
+  };
+
+  const noodleState = {
+    leftArm: { p0: [-0.25, 0.49, 0.01], p1: [-0.42, 0.32, 0.04], p2: [-0.36, 0.12, 0.08] },
+    rightArm: { p0: [0.25, 0.49, 0.01], p1: [0.42, 0.32, 0.04], p2: [0.36, 0.12, 0.08] },
+    leftLeg: { p0: [-0.13, 0.45, 0], p1: [-0.16, 0.27, 0.04], p2: [-0.14, 0.09, 0] },
+    rightLeg: { p0: [0.13, 0.45, 0], p1: [0.16, 0.27, 0.04], p2: [0.14, 0.09, 0] },
   };
 
   function updateFaceTextureIfNeeded() {
@@ -859,8 +1047,8 @@ export function createCharacterRig(characterId = "meo", opts = {}) {
   }
 
   /**
-   * Pure deterministic pose setter — updates facial texture, hat/ears, and body action
-   * solely from input parameters.
+   * Pure deterministic pose setter — updates painted facial texture, hat/ears,
+   * and smooth 2.5D noodle limbs solely from input parameters.
    */
   function setPose(pose = {}) {
     const emotion = pose.emotion ?? "calm";
@@ -893,71 +1081,126 @@ export function createCharacterRig(characterId = "meo", opts = {}) {
     headGroup.position.set(0, 1.07, 0);
     headGroup.rotation.set(headPitch, headYaw, 0);
 
-    leftArmObj.group.rotation.set(0, 0, 0.22);
-    rightArmObj.group.rotation.set(0, 0, -0.22);
-    leftLegObj.group.rotation.set(0, 0, 0);
-    rightLegObj.group.rotation.set(0, 0, 0);
     tailGroup.rotation.set(0, Math.sin(t * 3.0) * 0.28, 0);
 
     leftEar.rotation.copy(baseEarRotL);
     rightEar.rotation.copy(baseEarRotR);
     lightbulbGroup.visible = emotion === "thinking";
     if (lightbulbGroup.visible) {
-      lightbulbGroup.position.y = 0.51 + Math.sin(t * 5.0) * 0.015;
+      lightbulbGroup.position.y = bulbBaseY + Math.sin(t * 5.0) * 0.015;
     }
 
     // Subtle ear attitude per emotion
     if (emotion === "surprised") {
-      leftEar.rotation.z = baseEarRotL.z * 0.55;
-      rightEar.rotation.z = baseEarRotR.z * 0.55;
+      leftEar.rotation.z = baseEarRotL.z * 0.65;
+      rightEar.rotation.z = baseEarRotR.z * 0.65;
     } else if (emotion === "scared") {
-      leftEar.rotation.z = baseEarRotL.z * 1.55;
-      rightEar.rotation.z = baseEarRotR.z * 1.55;
+      leftEar.rotation.z = baseEarRotL.z * 1.45;
+      rightEar.rotation.z = baseEarRotR.z * 1.45;
       leftEar.rotation.x = -0.22;
       rightEar.rotation.x = -0.22;
     } else if (emotion === "thinking") {
-      headGroup.rotation.z += 0.07;
-      rightEar.rotation.z = baseEarRotR.z * 1.25;
+      headGroup.rotation.z += 0.06;
+      // Keep bunny ears clearly splayed away from the centered idea lightbulb
+      if (preset.species === "cat") {
+        rightEar.rotation.z = baseEarRotR.z * 1.22;
+      } else {
+        leftEar.rotation.z = baseEarRotL.z * 1.15;
+        rightEar.rotation.z = baseEarRotR.z * 1.15;
+      }
     }
 
-    // Body action poses
+    // Default flexible 2.5D noodle limb curves (idle standing, feet flush at y = 0.000)
     const breath = Math.sin(t * 2.4) * 0.012;
     torsoGroup.position.y = 0.44 + breath;
 
+    let lArmMid = [-0.43, 0.30, 0.04];
+    let lArmEnd = [-0.36, 0.10 + breath * 0.6, 0.09];
+    let rArmMid = [0.43, 0.30, 0.04];
+    let rArmEnd = [0.36, 0.10 + breath * 0.6, 0.09];
+
+    let lLegMid = [-0.16, 0.27, 0.04];
+    let lLegEnd = [-0.14, 0.09, 0.0];
+    let rLegMid = [0.16, 0.27, 0.04];
+    let rLegEnd = [0.14, 0.09, 0.0];
+    let lShoePitch = 0;
+    let rShoePitch = 0;
+
     if (action === "talk") {
-      torsoGroup.rotation.z = Math.sin(t * 3.2) * 0.035;
-      leftArmObj.group.rotation.set(-0.35 - Math.sin(t * 5.0) * 0.16, 0, 0.34);
-      rightArmObj.group.rotation.set(-0.55 - Math.cos(t * 4.6) * 0.22, 0, -0.42);
-      headGroup.rotation.z += Math.sin(t * 2.8) * 0.045;
+      const g1 = Math.sin(t * 5.0);
+      const g2 = Math.cos(t * 4.4);
+      torsoGroup.rotation.z = Math.sin(t * 3.0) * 0.032;
+      headGroup.rotation.z += Math.sin(t * 2.8) * 0.04;
+      // Expressive rubber-hose conversational arcs
+      lArmMid = [-0.47, 0.32, 0.10];
+      lArmEnd = [-0.39, 0.34 + g1 * 0.09, 0.26];
+      rArmMid = [0.49, 0.36, 0.12];
+      rArmEnd = [0.42, 0.44 + g2 * 0.11, 0.28];
     } else if (action === "wave") {
-      rightArmObj.group.rotation.set(-0.25, 0, -2.45 + Math.sin(t * 9.0) * 0.35);
-      leftArmObj.group.rotation.set(0.1, 0, 0.28);
+      const w = Math.sin(t * 9.0);
       headGroup.rotation.z += 0.07;
       tailGroup.rotation.y = Math.sin(t * 7.5) * 0.48;
+      // Left noodle arm relaxed on hip, right noodle arm curving playfully high overhead
+      lArmMid = [-0.46, 0.30, 0.04];
+      lArmEnd = [-0.34, 0.14, 0.08];
+      rArmMid = [0.54, 0.64, 0.08];
+      rArmEnd = [0.44 + w * 0.14, 0.94 + Math.cos(t * 9.0) * 0.04, 0.12];
     } else if (action === "jump") {
       const hop = Math.abs(Math.sin(t * 5.2));
-      bodyGroup.position.y = hop * 0.30;
-      leftArmObj.group.rotation.set(-0.2, 0, 1.85);
-      rightArmObj.group.rotation.set(-0.2, 0, -1.85);
-      leftLegObj.group.rotation.x = 0.32 * hop;
-      rightLegObj.group.rotation.x = -0.24 * hop;
+      bodyGroup.position.y = hop * 0.24;
+      // Joyful curved U-shape noodle arms raised high + playful bent noodle knees!
+      lArmMid = [-0.52, 0.62, 0.05];
+      lArmEnd = [-0.42, 0.88 + hop * 0.06, 0.10];
+      rArmMid = [0.52, 0.62, 0.05];
+      rArmEnd = [0.42, 0.88 + hop * 0.06, 0.10];
+
+      lLegMid = [-0.20, 0.28 + hop * 0.06, 0.14 * hop];
+      lLegEnd = [-0.17, 0.09 + hop * 0.10, -0.05 * hop];
+      rLegMid = [0.20, 0.28 + hop * 0.06, 0.10 * hop];
+      rLegEnd = [0.17, 0.09 + hop * 0.08, 0.04 * hop];
+      lShoePitch = 0.22 * hop;
+      rShoePitch = -0.18 * hop;
     } else if (action === "run") {
       const stride = Math.sin(t * 10.5);
-      bodyGroup.position.y = Math.abs(stride) * 0.08;
-      torsoGroup.rotation.x = 0.15;
-      leftLegObj.group.rotation.x = stride * 0.65;
-      rightLegObj.group.rotation.x = -stride * 0.65;
-      leftArmObj.group.rotation.x = -stride * 0.72;
-      rightArmObj.group.rotation.x = stride * 0.72;
-      leftArmObj.group.rotation.z = 0.26;
-      rightArmObj.group.rotation.z = -0.26;
-    } else if (action === "sleep") {
+      bodyGroup.position.y = Math.abs(stride) * 0.07;
       torsoGroup.rotation.x = 0.14;
-      headGroup.rotation.x += 0.20;
-      headGroup.rotation.z += 0.16;
-      leftArmObj.group.rotation.set(-0.45, 0, 0.15);
-      rightArmObj.group.rotation.set(-0.45, 0, -0.15);
+      // Sweeping rubber-hose noodle arms & stride legs
+      lArmMid = [-0.46, 0.34, -stride * 0.16];
+      lArmEnd = [-0.38, 0.28 + Math.max(0, -stride) * 0.14, -stride * 0.26];
+      rArmMid = [0.46, 0.34, stride * 0.16];
+      rArmEnd = [0.38, 0.28 + Math.max(0, stride) * 0.14, stride * 0.26];
+
+      lLegMid = [-0.16, 0.27, 0.08 + stride * 0.14];
+      lLegEnd = [-0.14, 0.09 + Math.max(0, stride) * 0.08, stride * 0.22];
+      rLegMid = [0.16, 0.27, 0.08 - stride * 0.14];
+      rLegEnd = [0.14, 0.09 + Math.max(0, -stride) * 0.08, -stride * 0.22];
+      lShoePitch = -stride * 0.35;
+      rShoePitch = stride * 0.35;
+    } else if (action === "sleep") {
+      torsoGroup.rotation.x = 0.12;
+      headGroup.rotation.x += 0.18;
+      headGroup.rotation.z += 0.14;
+      // Soft curled sleepy noodle arms tucked near chest
+      lArmMid = [-0.38, 0.32, 0.14];
+      lArmEnd = [-0.20, 0.26, 0.26];
+      rArmMid = [0.38, 0.32, 0.14];
+      rArmEnd = [0.20, 0.26, 0.26];
     }
+
+    // Apply optional custom 2.5D noodle pose overrides directly from caller
+    if (pose.noodleArms?.left?.mid) lArmMid = pose.noodleArms.left.mid;
+    if (pose.noodleArms?.left?.end) lArmEnd = pose.noodleArms.left.end;
+    if (pose.noodleArms?.right?.mid) rArmMid = pose.noodleArms.right.mid;
+    if (pose.noodleArms?.right?.end) rArmEnd = pose.noodleArms.right.end;
+    if (pose.noodleLegs?.left?.mid) lLegMid = pose.noodleLegs.left.mid;
+    if (pose.noodleLegs?.left?.end) lLegEnd = pose.noodleLegs.left.end;
+    if (pose.noodleLegs?.right?.mid) rLegMid = pose.noodleLegs.right.mid;
+    if (pose.noodleLegs?.right?.end) rLegEnd = pose.noodleLegs.right.end;
+
+    noodleState.leftArm = leftArmObj.setCurve(lArmMid, lArmEnd);
+    noodleState.rightArm = rightArmObj.setCurve(rArmMid, rArmEnd);
+    noodleState.leftLeg = leftLegObj.setCurve(lLegMid, lLegEnd, lShoePitch);
+    noodleState.rightLeg = rightLegObj.setCurve(rLegMid, rLegEnd, rShoePitch);
   }
 
   // Initialize default calm idle pose
@@ -1083,13 +1326,18 @@ export function createCharacterRig(characterId = "meo", opts = {}) {
     if (headTexture) {
       headTexture.dispose();
     }
+    if (torsoTexture) {
+      torsoTexture.dispose();
+    }
   }
 
   return {
     id: preset.id,
+    limbStyle: "noodle",
     preset,
     root,
     faceState,
+    noodleState,
     parts: {
       bodyGroup,
       torsoGroup,

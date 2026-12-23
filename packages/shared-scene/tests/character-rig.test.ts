@@ -119,6 +119,51 @@ describe("packages/shared-scene — 2D-in-3D character rig & Section 7 invariant
     }
   });
 
+  it("uses flexible 2.5D noodle limbs with parametric pose overrides, zero protruding chest cone, and clean Ban Nho lightbulb ear clearance (regression)", () => {
+    const meo = createCharacterRig("meo", { disableTextures: true });
+    const ban = createCharacterRig("ban", { disableTextures: true });
+    try {
+      expect(meo.limbStyle).toBe("noodle");
+      expect(ban.limbStyle).toBe("noodle");
+
+      // Regression guard: chest jacket graphics are painted onto torsoMesh (no protruding ConeGeometry)
+      for (const rig of [meo, ban]) {
+        const hasProtrudingCone = rig.parts.torsoGroup.children.some(
+          (ch) => (ch as THREE.Mesh).isMesh && (ch as THREE.Mesh).geometry?.type === "ConeGeometry",
+        );
+        expect(hasProtrudingCone).toBe(false);
+      }
+
+      // Parametric 2.5D noodle arm & leg override moves curve state & hand/foot anchors cleanly
+      meo.setPose({
+        emotion: "happy",
+        action: "idle",
+        noodleArms: {
+          right: { mid: [0.58, 0.70, 0.12], end: [0.48, 1.05, 0.16] },
+        },
+        noodleLegs: {
+          left: { mid: [-0.22, 0.30, 0.18], end: [-0.18, 0.14, 0.10] },
+        },
+      });
+      meo.root.updateMatrixWorld(true);
+      expect(meo.noodleState.rightArm.p2).toEqual([0.48, 1.05, 0.16]);
+      expect(meo.noodleState.leftLeg.p2).toEqual([-0.18, 0.14, 0.10]);
+      const handWorld = new THREE.Vector3();
+      meo.anchors.rightHand.getWorldPosition(handWorld);
+      expect(handWorld.y).toBeGreaterThan(1.35);
+
+      // Regression guard: Ban Nho thinking lightbulb sits raised cleanly between splayed bunny ears
+      ban.setPose({ emotion: "thinking", action: "idle", timeSec: 0 });
+      expect(ban.parts.lightbulbGroup.visible).toBe(true);
+      expect(ban.parts.lightbulbGroup.position.y).toBeGreaterThanOrEqual(0.60);
+      expect(Math.abs(ban.parts.leftEar.rotation.z)).toBeGreaterThanOrEqual(0.35);
+      expect(Math.abs(ban.parts.rightEar.rotation.z)).toBeGreaterThanOrEqual(0.35);
+    } finally {
+      meo.dispose();
+      ban.dispose();
+    }
+  });
+
   it("computes deterministic blink and speech mouth curves solely from timeSec", () => {
     expect(deterministicBlink(0)).toBe(0);
     expect(deterministicBlink(3.2)).toBeGreaterThan(0.9);

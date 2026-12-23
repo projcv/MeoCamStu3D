@@ -4,6 +4,19 @@ export type CharacterEmotion = "calm" | "happy" | "surprised" | "scared" | "thin
 export type CharacterAction = "idle" | "talk" | "sleep" | "jump" | "run" | "wave";
 export type ViewingAngleId = "front" | "three-quarter-left" | "three-quarter-right";
 
+export type Vec3Tuple = [number, number, number];
+
+export interface NoodleLimbPoseOverride {
+  mid?: Vec3Tuple;
+  end?: Vec3Tuple;
+}
+
+export interface NoodleLimbCurveState {
+  p0: Vec3Tuple;
+  p1: Vec3Tuple;
+  p2: Vec3Tuple;
+}
+
 export interface CharacterPoseOptions {
   emotion?: CharacterEmotion;
   action?: CharacterAction;
@@ -14,6 +27,14 @@ export interface CharacterPoseOptions {
   headPitch?: number;
   lookX?: number;
   lookY?: number;
+  noodleArms?: {
+    left?: NoodleLimbPoseOverride;
+    right?: NoodleLimbPoseOverride;
+  };
+  noodleLegs?: {
+    left?: NoodleLimbPoseOverride;
+    right?: NoodleLimbPoseOverride;
+  };
 }
 
 export interface FaceGeometryInspection {
@@ -40,6 +61,7 @@ export interface FaceGeometryInspection {
 
 export interface CharacterRigController {
   id: string;
+  limbStyle: "noodle";
   preset: {
     id: string;
     displayName: string;
@@ -55,6 +77,12 @@ export interface CharacterRigController {
     lookX: number;
     lookY: number;
     faceMode: string;
+  };
+  noodleState: {
+    leftArm: NoodleLimbCurveState;
+    rightArm: NoodleLimbCurveState;
+    leftLeg: NoodleLimbCurveState;
+    rightLeg: NoodleLimbCurveState;
   };
   parts: {
     bodyGroup: THREE.Group;

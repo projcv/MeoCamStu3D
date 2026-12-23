@@ -35,7 +35,7 @@ function renderStatusPage(): string {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Méo Cam Studio — Trạng thái M3b</title>
+  <title>Méo Cam Studio — Trạng thái M4</title>
   <style>
     :root {
       --bg: #EEF0F3;
@@ -138,13 +138,13 @@ function renderStatusPage(): string {
   <div class="wrap">
     <header>
       <div class="brand"><span class="dot"></span>Méo Cam Studio</div>
-      <span class="tag">M3b — Playwright Engine &amp; Cartoon-3D MP4</span>
+      <span class="tag">M4 — End-to-End CLI, Resume &amp; Cancel</span>
     </header>
 
     <div class="panel" style="margin-bottom: 16px;">
       <h2>Trạng thái hiện tại</h2>
-      <p><strong>M0, M1, M2 đã hoàn thành</strong>; đã nâng cấp nhân vật 2D-trong-3D (sửa lỗi nháy mắt &amp; mắt góc 3/4) và hoàn thiện <strong>Milestone M3b</strong> (engine render Playwright theo chunk 300 khung hình, 2 bối cảnh 3 lớp, 3 góc máy, phụ đề tiếng Việt Be Vietnam Pro, xuất MP4 30 giây qua <code>pnpm studio:render</code>). Giao diện biên tập đầy đủ sẽ dựng ở <strong>M5</strong> theo <code>PLAN.md</code>.</p>
-      <p>Lệnh kiểm chứng M3b trên Windows PowerShell: <code>powershell -NoProfile -ExecutionPolicy Bypass -File ".\\scripts\\windows\\m3b-check.ps1"</code></p>
+      <p><strong>M0, M1, M2, M3a, M3b đã hoàn thành</strong>; đã triển khai <strong>Milestone M4</strong> (CLI đầu-cuối <code>pnpm studio:build</code> &amp; <code>pnpm studio:status</code> hoạt động không cần API key, khóa dự án theo PID, tự hồi phục trạng thái <code>interrupted</code>, hủy gọn <code>Ctrl+C</code>, ghi log <code>logs/</code>, và cải thiện vòng sửa lỗi <code>--copy-errors</code>). Giao diện Web Studio đầy đủ sẽ dựng ở <strong>M5</strong> theo <code>PLAN.md</code>.</p>
+      <p>Lệnh kiểm chứng M4 trên Windows PowerShell: <code>powershell -NoProfile -ExecutionPolicy Bypass -File ".\\scripts\\windows\\m4-check.ps1"</code></p>
     </div>
 
     <div class="grid">
@@ -173,7 +173,7 @@ const host = "0.0.0.0";
 const server = http.createServer((req, res) => {
   if (req.url === "/health") {
     res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify({ ok: true, milestone: "M3b" }));
+    res.end(JSON.stringify({ ok: true, milestone: "M4" }));
     return;
   }
 

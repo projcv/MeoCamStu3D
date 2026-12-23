@@ -30,6 +30,7 @@ import {
 } from "./tts-cache.ts";
 import { validateLineWavQuality } from "./wav-utils.ts";
 import { FasterWhisperAlignProvider, VieNeuTtsProvider } from "./worker-client.ts";
+import { PipelineCancelledError } from "./job-manager.ts";
 
 export interface RunAudioPipelineOptions {
   workspaceRoot: string;
@@ -43,6 +44,7 @@ export interface RunAudioPipelineOptions {
   musicPath?: string | undefined;
   ttsProvider?: TtsProvider | undefined;
   alignProvider?: AlignProvider | undefined;
+  signal?: AbortSignal | undefined;
   onLog?: ((message: string) => void) | undefined;
 }
 
@@ -149,11 +151,19 @@ export async function runAudioPipeline(
   let currentStep = "voicing";
 
   try {
+    const assertNotCancelled = () => {
+      if (opts.signal?.aborted) {
+        throw new PipelineCancelledError();
+      }
+    };
+
+    assertNotCancelled();
     // --- Step 1: Per-line TTS with cache, regenerate takes, and quality retries ---
     updateJobState(projectDir, "voicing");
     const activeLineRecords = new Map<string, LineTakeRecord>();
 
     for (const line of bundle.script.lines) {
+      assertNotCancelled();
       const spokenText = bundle.say.spokenLines[line.id] ?? line.text;
       const baseVoice =
         opts.voiceOverride ??
@@ -293,11 +303,13 @@ export async function runAudioPipeline(
     saveTtsCacheManifest(manifestPath, manifest);
 
     // --- Step 2: Per-line ASR alignment with cache & Needleman-Wunsch mapping ---
+    assertNotCancelled();
     currentStep = "aligning";
     updateJobState(projectDir, "aligning");
     const lineAudioMap = new Map<string, PerLineAudioData>();
 
     for (const line of bundle.script.lines) {
+      assertNotCancelled();
       const record = activeLineRecords.get(line.id);
       if (!record) {
         throw new Error(`Internal error: missing active TTS take for line '${line.id}'`);
@@ -377,6 +389,7 @@ export async function runAudioPipeline(
     }
 
     // --- Step 3: Build global timeline (words.json) ---
+    assertNotCancelled();
     currentStep = "timeline";
     const built = buildTimeline({
       bundle,
@@ -387,6 +400,7 @@ export async function runAudioPipeline(
     writeJsonAtomic(wordsJsonPath, built.wordsJson);
 
     // --- Step 4: Concat vo.wav and mix/normalize mix.wav ---
+    assertNotCancelled();
     currentStep = "audio_mix";
     const voWavPath = path.join(audioDir, "vo.wav");
     const mixWavPath = path.join(audioDir, "mix.wav");
@@ -435,6 +449,10 @@ export async function runAudioPipeline(
       wordsJson: built.wordsJson,
     };
   } catch (err) {
+    if (err instanceof PipelineCancelledError) {
+      updateJobState(projectDir, "cancelled", null);
+      throw err;
+    }
     const message = err instanceof Error ? err.message : String(err);
     updateJobState(projectDir, "failed", {
       step: currentStep,

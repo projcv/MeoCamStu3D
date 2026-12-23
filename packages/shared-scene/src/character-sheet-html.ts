@@ -109,8 +109,8 @@ export function buildCharacterSheetHtml(): string {
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 40);
 
     function positionCameraForBust(yawRad, species) {
-      const targetY = species === "bunny" ? 1.74 : 1.65;
-      const dist = species === "bunny" ? 3.55 : 3.12;
+      const targetY = species === "bunny" ? 1.78 : 1.66;
+      const dist = species === "bunny" ? 3.65 : 3.16;
       camera.fov = 30;
       camera.aspect = 1;
       camera.updateProjectionMatrix();

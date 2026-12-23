@@ -19,6 +19,8 @@
     "studio:audio": "tsx scripts/audio.ts",
     "studio:charsheet": "tsx scripts/character-sheet.ts",
     "studio:render": "tsx scripts/render.ts",
+    "studio:build": "tsx scripts/build.ts",
+    "studio:status": "tsx scripts/status.ts",
     "spike:webgl": "tsx scripts/spikes/webgl-spike.ts",
     "spike:ffmpeg": "tsx scripts/spikes/ffmpeg-spike.ts",
     "typecheck": "tsc --noEmit",

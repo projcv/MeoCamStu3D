@@ -1,0 +1,245 @@
+============================================================
+Méo Cam Studio - M3b Windows Verification Report
+Timestamp : 2026-12-23 12:06:13 +07:00
+Repo Root : D:\99. New tool
+PSVersion : 5.1.26100.10248
+============================================================
+
+------------------------------------------------------------
+STEP: Setup: pnpm install
+CMD : pnpm install
+------------------------------------------------------------
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 1, reused 0, downloaded 1, added 0
+Progress: resolved 1, reused 0, downloaded 1, added 1, done
+Packages: +1 (100% downloaded)
+↓
+
+dependencies:
++ @fontsource/be-vietnam-pro 5.3.1  in @meocam/shared-scene
++ @meocam/parser <- packages/parser  in @meocam/render
++ @meocam/pipeline <- packages/pipeline  in @meocam/render
++ @meocam/shared-scene <- packages/shared-scene  in @meocam/render
++ playwright 1.66.1  in @meocam/render
+
+devDependencies:
++ @fontsource/be-vietnam-pro 5.3.1
++ @meocam/render <- packages/render
+
+✓ Lockfile passes supply-chain policies
+· Lockfile is up to date, resolution step is skipped
+
+Done in 3.7s using pnpm v12.30.1
+
+------------------------------------------------------------
+STEP: Check 1a: pnpm typecheck
+CMD : pnpm typecheck
+------------------------------------------------------------
+$ tsc --noEmit
+
+------------------------------------------------------------
+STEP: Check 1b: pnpm test
+CMD : pnpm test
+------------------------------------------------------------
+$ vitest run
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mD:/99. New tool[39m
+
+ [32m✓[39m scripts/lib/windows-scripts.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m scripts/lib/media-spike.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m scripts/lib/doctor-core.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m scripts/lib/webgl-assets.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m packages/shared-scene/tests/character-rig.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 58[2mms[22m[39m
+ [32m✓[39m packages/schema/tests/schema.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m packages/timeline/tests/timeline.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m packages/parser/tests/parser.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 114[2mms[22m[39m
+ [32m✓[39m packages/shared-scene/tests/scenes-captions.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 126[2mms[22m[39m
+ [32m✓[39m packages/render/tests/render-engine.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1467[2mms[22m[39m
+     [33m[2m✓[22m[39m encodes real PNG frames + 48 kHz WAV into H.264 yuv420p MP4 and passes ffprobe Video QA [33m 1450[2mms[22m[39m
+ [32m✓[39m packages/pipeline/tests/audio-pipeline.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 8174[2mms[22m[39m
+     [33m[2m✓[22m[39m produces vo.wav, mix.wav, words.json and re-synthesizes ONLY an edited line on re-run [33m 5728[2mms[22m[39m
+     [33m[2m✓[22m[39m retries up to 2 times on a new take when TTS produces silent audio (Section 10.1) [33m 1855[2mms[22m[39m
+     [33m[2m✓[22m[39m mixes voice with timed SFX and ducked background music at 48 kHz [33m 363[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m11 passed[39m[22m[90m (11)[39m
+[2m      Tests [22m [1m[32m52 passed[39m[22m[90m (52)[39m
+[2m   Start at [22m 12:06:21
+[2m   Duration [22m 9.40s[2m (transform 1.64s, setup 0ms, import 4.41s, tests 10.02s, environment 2ms)[22m
+
+
+------------------------------------------------------------
+STEP: Check 2: Re-render updated 2D-in-3D char sheets (meo & ban)
+CMD : pnpm studio:charsheet --character all --out-dir D:\99. New tool\.tmp\m3b-check\charsheets --json
+------------------------------------------------------------
+pnpm.exe : $ tsx scripts/character-sheet.ts --character all --out-dir 'D:\99. New tool\.tmp\m3b-check\charsheets' 
+--json
+At C:\Users\Nam\AppData\Roaming\npm\pnpm.ps1:14 char:3
++   & "$basedir/node_modules/pnpm/pnpm.exe"   $args
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ($ tsx scripts/c...rsheets' --json:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+{
+  "ok": true,
+  "outDir": "D:\\99. New tool\\.tmp\\m3b-check\\charsheets",
+  "sheets": [
+    {
+      "ok": true,
+      "characterId": "meo",
+      "displayName": "Méo Cam",
+      "glVendor": "Google Inc. (Intel)",
+      "glRenderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "usesHardwareGpu": true,
+      "gridCount": 15,
+      "allGridOk": true,
+      "allStripOk": true,
+      "deterministicMatch": true,
+      "groundOffsetY": 0,
+      "pngPath": "D:\\99. New tool\\.tmp\\m3b-check\\charsheets\\character-sheet-meo.png",
+      "pngSha256": "e69156df1f1c3dd80d9292fd1a114855336ef521b315331d2af92d07a3533b16",
+      "reportJsonPath": "D:\\99. New tool\\.tmp\\m3b-check\\charsheets\\character-sheet-meo.json"
+    },
+    {
+      "ok": true,
+      "characterId": "ban",
+      "displayName": "Bạn Nhỏ",
+      "glVendor": "Google Inc. (Intel)",
+      "glRenderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "usesHardwareGpu": true,
+      "gridCount": 15,
+      "allGridOk": true,
+      "allStripOk": true,
+      "deterministicMatch": true,
+      "groundOffsetY": 0,
+      "pngPath": "D:\\99. New tool\\.tmp\\m3b-check\\charsheets\\character-sheet-ban.png",
+      "pngSha256": "0c1a2ec5f13339e9444dd6779b41abb8f45499bde52ed20d232c74b8aaf014d6",
+      "reportJsonPath": "D:\\99. New tool\\.tmp\\m3b-check\\charsheets\\character-sheet-ban.json"
+    }
+  ]
+}
+
+
+------------------------------------------------------------
+STEP: Check 3: M3b full 30s MP4 render (2 chars, 2 scenes, 3 cameras)
+CMD : pnpm studio:render skills/cartoon-3d/examples/meo-va-ban-30s.md --project-dir D:\99. New tool\.tmp\m3b-check\project --chunk-size 300 --no-resume --json
+------------------------------------------------------------
+pnpm.exe : $ tsx scripts/render.ts skills/cartoon-3d/examples/meo-va-ban-30s.md --project-dir 'D:\99. New 
+tool\.tmp\m3b-check\project' --chunk-size 300 --no-resume --json
+At C:\Users\Nam\AppData\Roaming\npm\pnpm.ps1:14 char:3
++   & "$basedir/node_modules/pnpm/pnpm.exe"   $args
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ($ tsx scripts/r...o-resume --json:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[ELIFECYCLE] Command failed with exit code 1.
+{
+  "ok": false,
+  "projectDir": "D:\\99. New tool\\.tmp\\m3b-check\\project",
+  "slug": "meo-cam-va-ban-nho-di-hoc-nham-chu-nhat",
+  "audio": {
+    "totalDurationSec": 25.9685,
+    "totalFrames": 779,
+    "synthesizedLines": 7,
+    "cachedLines": 0,
+    "lowConfidenceLines": 1
+  },
+  "stills": {
+    "ok": true,
+    "count": 8,
+    "dir": "D:\\99. New tool\\.tmp\\m3b-check\\project\\stills"
+  },
+  "render": {
+    "ok": false,
+    "engine": "playwright",
+    "outMp4Path": "D:\\99. New tool\\.tmp\\m3b-check\\project\\out.mp4",
+    "framesDir": "D:\\99. New tool\\.tmp\\m3b-check\\project\\render\\frames",
+    "qaReportPath": "D:\\99. New tool\\.tmp\\m3b-check\\project\\render\\qa-report.json",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "totalFrames": 779,
+    "chunkSize": 300,
+    "totalChunks": 3,
+    "chunksRendered": 3,
+    "chunksReused": 0,
+    "usesHardwareGpu": false,
+    "glVendor": "Google Inc. (Google)",
+    "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "captureElapsedSec": 469.99,
+    "encodeElapsedSec": 17.29,
+    "totalElapsedSec": 488.27,
+    "captureFps": 1.66,
+    "deterministicCheck": {
+      "frame": 15,
+      "hashA": "91a66c3706c53dcea830be4fb804941bd891f4a301842b9fefd8f8177abe3905",
+      "hashB": "91a66c3706c53dcea830be4fb804941bd891f4a301842b9fefd8f8177abe3905",
+      "match": true
+    },
+    "videoQa": {
+      "ok": true,
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "pixFmt": "yuv420p",
+      "videoDurationSec": 25.9667,
+      "audioDurationSec": 25.9627,
+      "avDriftSec": 0.004,
+      "hasAudio": true,
+      "audioSampleRate": 48000,
+      "estimatedFrames": 779,
+      "blackDropouts": 0,
+      "issues": []
+    },
+    "section7Qa": {
+      "ok": false,
+      "inspectedFrames": 779,
+      "failedFrames": 4,
+      "wallPenetrations": 0,
+      "captionFaceOverlaps": 0,
+      "actorGeometryFailures": 4,
+      "protrudingEyeMeshesDetected": 0,
+      "anchorFailures": 0,
+      "sampleFailures": [
+        {
+          "frame": 99,
+          "shotId": "s2",
+          "reason": "meo geometry/framing fail"
+        },
+        {
+          "frame": 100,
+          "shotId": "s2",
+          "reason": "meo geometry/framing fail"
+        },
+        {
+          "frame": 172,
+          "shotId": "s2",
+          "reason": "meo geometry/framing fail"
+        },
+        {
+          "frame": 173,
+          "shotId": "s2",
+          "reason": "meo geometry/framing fail"
+        }
+      ]
+    }
+  }
+}
+
+
+============================================================
+SUMMARY TABLE (PASS / FAIL / NOT RUN)
+============================================================
+Check                            | Status   | Note
+---------------------------------+----------+-----------------------------------------
+Setup: pnpm install              | PASS     | Workspace & Be Vietnam Pro font installed
+1. Typecheck & unit tests        | PASS     | tsc --noEmit and vitest passed
+2. Updated M3a char sheets       | PASS     | 2 PNG sheets OK, zero protruding eyes, hardwareGpu=True
+3. M3b 30s MP4 render & QA       | FAIL     | Exit code 1
+------------------------------------------------------------
+Totals: PASS=3 | FAIL=1 | NOT RUN=0
+Files to open and visually inspect:
+  1. Updated Meo Cam sheet : D:\99. New tool\.tmp\m3b-check\charsheets\character-sheet-meo.png
+  2. Updated Ban Nho sheet : D:\99. New tool\.tmp\m3b-check\charsheets\character-sheet-ban.png
+  3. Shot stills folder    : D:\99. New tool\.tmp\m3b-check\project\stills
+  4. Final 30s MP4 video   : D:\99. New tool\.tmp\m3b-check\project\out.mp4
+Report written to: D:\99. New tool\docs\reports\m3b.txt

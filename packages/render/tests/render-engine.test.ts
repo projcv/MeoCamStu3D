@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  PLAYWRIGHT_LAUNCH_ARGS,
   PlaywrightRenderEngine,
   RenderCancelledError,
   computeChunkRanges,
@@ -13,6 +14,12 @@ import {
 } from "../src/index.ts";
 
 describe("packages/render — chunking, FFmpeg encoding, ffprobe QA & cancellation", () => {
+  it("passes --use-gl=angle to Chromium so Windows uses hardware WebGL instead of SwiftShader (regression)", () => {
+    expect(PLAYWRIGHT_LAUNCH_ARGS).toContain("--use-gl=angle");
+    expect(PLAYWRIGHT_LAUNCH_ARGS).toContain("--enable-webgl");
+    expect(PLAYWRIGHT_LAUNCH_ARGS).toContain("--ignore-gpu-blocklist");
+  });
+
   it("computes exact 300-frame chunk boundaries and zero-padded filenames", () => {
     expect(computeChunkRanges(900, 300)).toEqual([
       { index: 0, startFrame: 0, endFrame: 300 },

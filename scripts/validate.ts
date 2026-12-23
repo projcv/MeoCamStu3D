@@ -40,7 +40,13 @@ if (jsonMode) {
 }
 
 if (copyErrorsMode) {
-  process.stdout.write(`${formatErrorsForAuthor(result.errors)}\n`);
+  const defaultSkill = skills["cartoon-3d"];
+  const defaultChannel = channels["meo-cam"];
+  const catalog = defaultSkill?.enabled ? defaultSkill.catalog : undefined;
+  const voices = defaultChannel ? Object.keys(defaultChannel.config.voices) : undefined;
+  process.stdout.write(
+    `${formatErrorsForAuthor(result.errors, { catalog, voices, warnings: result.warnings })}\n`,
+  );
   process.exit(result.ok ? 0 : 1);
 }
 

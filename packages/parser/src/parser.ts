@@ -8,6 +8,7 @@ import {
   type Shot,
   type ShotActor,
   type ShotEvent,
+  type SkillCatalog,
   type ValidationDiagnostic,
 } from "@meocam/schema";
 import { isMap, isPair, isScalar, LineCounter, parseDocument } from "yaml";
@@ -848,17 +849,28 @@ export function parseVideoMarkdown(rawInput: string, ctx: ParseContext): ParseRe
   };
 }
 
+export interface FormatErrorsForAuthorOptions {
+  catalog?: SkillCatalog | undefined;
+  voices?: readonly string[] | undefined;
+  warnings?: readonly ValidationDiagnostic[] | undefined;
+}
+
 /**
  * Formats parser errors in Vietnamese for the "Copy errors" workflow (Section 9.3).
+ * Optionally includes valid catalog IDs for any category that had errors so an
+ * external AI chat (ChatGPT / Claude / Gemini web, no API key) converges within <= 2 rounds.
  */
-export function formatErrorsForAuthor(diagnostics: ValidationDiagnostic[]): string {
+export function formatErrorsForAuthor(
+  diagnostics: ValidationDiagnostic[],
+  opts: FormatErrorsForAuthorOptions = {},
+): string {
   const onlyErrors = diagnostics.filter((d) => d.severity === "error");
   if (onlyErrors.length === 0) {
     return "Không có lỗi nào trong file video.md.";
   }
 
   const lines: string[] = [
-    `File video.md có ${onlyErrors.length} lỗi cần sửa. Hãy giữ nguyên nội dung kịch bản hợp lệ và chỉ trả về lại toàn bộ file video.md đã sửa:`,
+    `File video.md có ${onlyErrors.length} lỗi cần sửa. Hãy giữ nguyên nội dung kịch bản hợp lệ và chỉ trả về lại toàn bộ file video.md đã sửa (không kèm lời giải thích):`,
     "",
   ];
   for (const err of onlyErrors) {
@@ -866,5 +878,57 @@ export function formatErrorsForAuthor(diagnostics: ValidationDiagnostic[]): stri
     const suggestPart = err.suggestion ? ` -> gợi ý gần nhất: "${err.suggestion}"` : "";
     lines.push(`- Dòng ${err.line} [${err.code}]: ${err.message}${badPart}${suggestPart}`);
   }
+
+  const codes = new Set(onlyErrors.map((e) => e.code));
+  const hints: string[] = [];
+  if (opts.catalog) {
+    if (codes.has("UNKNOWN_SCENE_ID") || codes.has("MISSING_INITIAL_SCENE")) {
+      hints.push(`- scene hợp lệ: ${Object.keys(opts.catalog.scenes).join(", ")}`);
+    }
+    if (
+      codes.has("UNKNOWN_CAMERA_ID") ||
+      codes.has("MISSING_INITIAL_CAMERA") ||
+      codes.has("DISALLOWED_CAMERA_ANGLE")
+    ) {
+      hints.push(`- camera hợp lệ: ${Object.keys(opts.catalog.cameras).join(", ")}`);
+    }
+    if (codes.has("UNKNOWN_SLOT_ID")) {
+      hints.push(`- slot hợp lệ: ${Object.keys(opts.catalog.slots).join(", ")}`);
+    }
+    if (codes.has("UNKNOWN_ACTOR_ID") || codes.has("UNKNOWN_TARGET_ACTOR")) {
+      hints.push(`- actor hợp lệ: ${Object.keys(opts.catalog.actors).join(", ")}`);
+    }
+    if (codes.has("UNKNOWN_ACTION_ID")) {
+      hints.push(`- action hợp lệ: ${Object.keys(opts.catalog.actions).join(", ")}`);
+    }
+    if (codes.has("UNKNOWN_EMOTION_ID")) {
+      hints.push(`- emotion hợp lệ: ${Object.keys(opts.catalog.emotions).join(", ")}`);
+    }
+    if (codes.has("UNKNOWN_SFX_ID")) {
+      hints.push(`- sfx hợp lệ: ${Object.keys(opts.catalog.sfx).join(", ")}`);
+    }
+  }
+  if (codes.has("SPEAKER_MISSING_VOICE") && opts.voices && opts.voices.length > 0) {
+    hints.push(`- speaker/voices hợp lệ: ${opts.voices.join(", ")}`);
+  }
+  if (codes.has("UNKNOWN_FRONT_MATTER_KEY")) {
+    hints.push(`- khóa front matter hợp lệ: ${FRONT_MATTER_ALLOWED_KEYS.join(", ")}`);
+  }
+  if (codes.has("UNKNOWN_SHOT_KEY")) {
+    hints.push(`- khóa cảnh hợp lệ: ${SHOT_DIRECTIVE_KEYS.join(", ")}`);
+  }
+  if (codes.has("MULTIWORD_OVERRIDE_DISPLAY")) {
+    hints.push("- quy tắc [hiển-thị|cách đọc]: vế trái chỉ được là MỘT từ không có khoảng trắng");
+  }
+  if (codes.has("FORBIDDEN_DURATION_WITH_DIALOGUE") || codes.has("MISSING_DURATION_WITHOUT_DIALOGUE")) {
+    hints.push("- quy tắc duration: cảnh CÓ lời thoại cấm dùng duration; cảnh KHÔNG có lời thoại bắt buộc dùng duration: <giây>");
+  }
+
+  if (hints.length > 0) {
+    lines.push("");
+    lines.push("Danh mục hợp lệ & quy tắc liên quan:");
+    lines.push(...hints);
+  }
+
   return lines.join("\n");
 }

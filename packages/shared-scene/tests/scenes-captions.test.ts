@@ -98,27 +98,20 @@ describe("cartoon-3d scenes, cameras, anchor checks & Vietnamese captions (Secti
         wordsJson,
       };
 
-      // Inspect start, middle, and end frame of EVERY shot
-      for (const shot of wordsJson.shots) {
-        const sampleFrames = [
-          shot.startFrame,
-          Math.floor((shot.startFrame + shot.endFrame) / 2),
-          Math.max(shot.startFrame, shot.endFrame - 2),
-        ];
-        for (const f of sampleFrames) {
-          const report = stage.evaluateFrame(projectData, f);
-          expect(report.camera.wallPenetration, `shot ${shot.id} frame ${f} wall penetration`).toBe(false);
-          expect(report.caption.overlapsFace, `shot ${shot.id} frame ${f} caption overlap`).toBe(false);
-          expect(report.caption.rows.length, `shot ${shot.id} frame ${f} max 2 caption lines`).toBeLessThanOrEqual(2);
-          for (const actor of report.actors) {
-            expect(actor.hasProtrudingEyeMeshes, `shot ${shot.id} ${actor.id} protruding eye`).toBe(false);
-            expect(actor.ok, `shot ${shot.id} frame ${f} actor ${actor.id} geometry`).toBe(true);
-          }
-          for (const ac of report.anchorChecks) {
-            expect(ac.ok, `shot ${shot.id} frame ${f} anchor ${ac.actorId}/${ac.anchor}`).toBe(true);
-          }
-          expect(report.ok, `shot ${shot.id} frame ${f} overall Section 7 QA`).toBe(true);
+      // Regression guard: inspect EVERY single frame (0..totalFrames-1), including every jump apex in s2 closeup!
+      for (let f = 0; f < wordsJson.totalFrames; f += 1) {
+        const report = stage.evaluateFrame(projectData, f);
+        expect(report.camera.wallPenetration, `shot ${report.shotId} frame ${f} wall penetration`).toBe(false);
+        expect(report.caption.overlapsFace, `shot ${report.shotId} frame ${f} caption overlap`).toBe(false);
+        expect(report.caption.rows.length, `shot ${report.shotId} frame ${f} max 2 caption lines`).toBeLessThanOrEqual(2);
+        for (const actor of report.actors) {
+          expect(actor.hasProtrudingEyeMeshes, `shot ${report.shotId} ${actor.id} protruding eye`).toBe(false);
+          expect(actor.ok, `shot ${report.shotId} frame ${f} actor ${actor.id} geometry (bounds=${JSON.stringify(actor.faceBounds)})`).toBe(true);
         }
+        for (const ac of report.anchorChecks) {
+          expect(ac.ok, `shot ${report.shotId} frame ${f} anchor ${ac.actorId}/${ac.anchor}`).toBe(true);
+        }
+        expect(report.ok, `shot ${report.shotId} frame ${f} overall Section 7 QA`).toBe(true);
       }
 
       // Determinism: evaluating the same frame twice produces identical reports

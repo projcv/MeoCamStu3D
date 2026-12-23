@@ -8,8 +8,8 @@
 | M1 | Schemas, parser, `studio:validate`, guide export | PASS (29/29 tests) | PASS (6/6 PASS, 0 FAIL, 0 NOT RUN; owner approved `guide-cartoon-3d.md`) | **Done** |
 | M2 | TTS, alignment, timeline, mix | PASS (39/39 tests + fake CLI) | PASS (4/4 PASS, 0 FAIL, 0 NOT RUN; owner approved) | **Done** |
 | M3a | Character rig and character sheet | PASS (upgraded to 2D-in-3D painted head + regression test) | Script 3/3 PASS; 2 visual fixes applied (re-verified in `m3b-check.ps1`) | **Fixed (re-verified with M3b)** |
-| M3b | Playwright engine; `cartoon-3d` (30s MP4) | PASS (unit + FFmpeg/ffprobe QA; Playwright Chromium NOT RUN in sandbox) | Pending (`scripts/windows/m3b-check.ps1`) | Awaiting owner Windows run & visual approval |
-| M4 | End-to-end CLI with resume/cancel; external agent guide test | Not started | — | Pending |
+| M3b | Playwright engine; `cartoon-3d` (30s MP4) | PASS (54/54 tests + FFmpeg/ffprobe QA) | PASS & Approved by owner ("sang m4 đi"; noodle limbs + framing + GPU fixes applied) | **Done** |
+| M4 | End-to-end CLI with resume/cancel; external agent guide test | PASS (unit + integration + real FFmpeg resume/cancel tests; Playwright Chromium NOT RUN in sandbox) | Pending (`scripts/windows/m4-check.ps1`) | Awaiting owner Windows run & approval |
 | M5 | Web UI (Section 11) | Not started | — | Pending |
 | M6 | `stickman` skill | Not started | — | Pending |
 | M7 | Optional Gemini mode | Not started | — | Pending |
@@ -39,39 +39,32 @@
 
 ---
 
-## M3a Fix + M3b — 2D-in-3D Character Upgrade, Playwright Engine & 30s `cartoon-3d` MP4 (2026-12-23)
+## M3a & M3b — 2D-in-3D Character Rig (Noodle Limbs), Playwright Engine & 30s `cartoon-3d` MP4 (Done — Owner Approved)
+- Delivered 2D-in-3D painted head texture (zero protruding eye meshes, zero blink z-fighting), 2.5D rubber-hose noodle limbs (`noodleArms`/`noodleLegs`), flat 2D jacket torso, widened `ban` bunny-ear lightbulb clearance, offline `@fontsource/be-vietnam-pro@5.3.1` Vietnamese captions, 3-layer `bedroom` & open-air `street` scenes, `--use-gl=angle` hardware WebGL Playwright engine, and 100% frame-sweep QA regression tests.
+- Owner approved M3b and instructed proceeding to **M4**.
 
-### M3a Visual Fixes (from Owner Windows Review + Reference Image)
-- Eliminated protruding 3D eyeball spheres and overlapping 3D eyelid caps that caused **3/4 angle eye bulge** and **blink=1.0 z-fighting** in the initial M3a character sheets.
-- Rebuilt `packages/shared-scene/src/browser/character-rig.mjs` and `character-presets.mjs` in the owner's approved **2D-in-3D cartoon style**:
-  - Crisp painted `1024×512` `CanvasTexture` mapped seamlessly onto the curved head sphere (`u = 0.50` centered at `+Z`, zero protruding eye meshes, clean closed-blink arcs, bold eyebrows, pink triangle nose, blush & whiskers, dynamic speech mouth).
-  - Bright orange cat-ear beanie hat + dark orange-pinstriped jacket for `meo` (Méo Cam), matching blue bunny-ear beanie + sunny-accent jacket for `ban` (Bạn Nhỏ), crisp inverted-hull ink outlines, and signature glowing idea lightbulb above the hat during `thinking`.
-- Added regression guard `hasProtrudingEyeMeshes === false` in `inspectGeometry(camera)` and `packages/shared-scene/tests/character-rig.test.ts`.
+---
 
-### M3b Deliverables Created
-- **Offline Vietnamese Captions:**
-  - Bundled `@fontsource/be-vietnam-pro@5.3.1` (SIL OFL-1.1, documented in `skills/cartoon-3d/assets/README.md`) served strictly under `http://meocam.local/fonts/...` with zero external network access.
-  - `packages/shared-scene/src/browser/captions.mjs`: deterministic Vietnamese NFC caption paginator (max 2 lines), word-level `#FF8A45` highlight synced to `words.json`, and automatic face-overlap avoidance.
-- **`skills/cartoon-3d/web/`:**
-  - `scenes.mjs`: 3-layer `bedroom` indoor scene (bed & desk anchors, window sunbeam, bookshelf, poster, alarm clock) and open-air 3-layer `street` outdoor scene (sky, clouds, rolling hills, horizon fog, school gate, houses, trees, bench anchor — never boxed by indoor walls).
-  - `cameras.mjs`: 3 vertical 9:16 presets (`wide`, `medium`, `closeup`) with automatic wall-penetration guard and safe face framing above captions.
-  - `scene-runtime.mjs` + `index.html`: Section 10.4 `window.init(data)` / `window.renderFrame(f)` runtime with WebGL context-loss detection and per-frame Section 7 QA telemetry.
-- **`packages/render/`:**
-  - `RenderEngine` interface (`stills()`, `render()`), `PlaywrightRenderEngine` (300-frame chunking with browser restart between chunks, resumable `render/chunks.json`, `AbortSignal` cancellation, WebGL context-loss restart, offline network blocking, double-render SHA-256 determinism check, and Section 7 summary).
-  - `ffmpeg-encode.ts`: FFmpeg argument-array encoding (`libx264`, `yuv420p`, `aac 48 kHz`, `-movflags +faststart`, atomic `.tmp.mp4` -> `out.mp4`) + `ffprobe` Video QA (exact size, fps, frames, audio, A/V drift `<= 1 frame`, `blackdetect`).
-- **30-Second Example, CLI & Windows Pack:**
-  - `skills/cartoon-3d/examples/meo-va-ban-30s.md` (2 characters, 2 scenes, 3 cameras, all 5 emotions).
-  - `pnpm studio:render` (`scripts/render.ts`).
-  - `scripts/windows/m3b-check.ps1` and `docs/test-m3b.vi.md`.
+## M4 — End-to-End CLI with Resume, Cancel & External-Agent Guide Loop (2026-12-23)
 
-### Sandbox Verification Results (Linux, Node v22.24.0)
-| Check | Result | Measured Output / Notes |
-|---|---|---|
-| `pnpm install` & `bun install --dry-run` | PASS | `@fontsource/be-vietnam-pro@5.3.1` & `@meocam/render` linked cleanly |
-| `pnpm typecheck` (`tsc --noEmit`) | PASS | 0 errors |
-| `pnpm test` (`vitest@4.1.12`) | PASS | 11 test files, **52/52 tests passed** (incl. zero protruding eye meshes regression, all 8 shots of `meo-va-ban-30s.md` Section 7 QA, Vietnamese caption wrapping & face-overlap avoidance, real FFmpeg PNG+WAV -> MP4 + ffprobe Video QA, AbortSignal cancellation, ASCII-safe `m3b-check.ps1`) |
-| `pnpm studio:validate skills/cartoon-3d/examples/meo-va-ban-30s.md` | PASS | `VALID` (0 errors, 0 warnings; 8 shots, 7 dialogue lines, 83 words, ~27.35s) |
-| `pnpm studio:charsheet` & `pnpm studio:render` (Playwright Chromium WebGL) | NOT RUN | Sandbox lacks Playwright Chromium binary; verified by `scripts/windows/m3b-check.ps1` on Windows |
+### M4 Deliverables Created
+- **Guide & No-API-Key Repair Loop (Section 9.1 & 9.3):**
+  - Added `ban` to `channels/meo-cam/channel.json` voices so exported `guide-cartoon-3d.md` includes `meo`, `ban`, and `narrator`.
+  - Upgraded `formatErrorsForAuthor()` (`pnpm studio:validate ... --copy-errors`) to include exact valid catalog IDs and rule reminders for any category with errors so external AI chats (ChatGPT / Claude / Gemini web, no API key) converge within `<= 2` rounds.
+- **Job Lifecycle Manager (`packages/pipeline/src/job-manager.ts`):**
+  - Exclusive PID project lock (`<projectDir>/.lock.json`) preventing concurrent corruption.
+  - Automatic stale-PID detection & crash recovery: transitions dead running jobs (`voicing`, `aligning`, `rendering`) to `interrupted` cleanly.
+  - Crash-safe append-only timestamped run logs under `projects/<slug>/logs/` (Section 8).
+  - Disk space, RAM, and `skillVersion` mismatch preflight checks (warns without ever rewriting `skillVersion` silently).
+  - Added `AbortSignal` graceful cancellation to `runAudioPipeline` (preserves completed TTS/ASR caches and marks `job.json` as `cancelled`).
+- **Unified Production Orchestrator & CLIs:**
+  - `packages/render/src/project-pipeline.ts` (`runProjectBuild`) shared by CLI, tests, and future M5 Web UI.
+  - `pnpm studio:build` (`scripts/build.ts`): full no-API-key end-to-end CLI with `SIGINT`/`SIGTERM` graceful cancel, crash recovery, audio/stills/chunk resume, logs, and `--json`.
+  - `pnpm studio:status` (`scripts/status.ts`): inspects single or all projects and recovers stale interrupted runs.
+- **Automated Tests & Windows Verification Pack:**
+  - `packages/pipeline/tests/job-manager.test.ts`
+  - `packages/render/tests/m4-resume-cancel.test.ts`
+  - `packages/parser/tests/guide-agent-loop.test.ts`
+  - `scripts/windows/m4-check.ps1` (ASCII-safe PowerShell 5.1; tests no-API-key mode, guide/copy-errors, real Windows `taskkill` mid-render, `studio:status` `interrupted` recovery, and chunk/audio cache resume).
+  - `docs/test-m4.vi.md`
 
-### Windows Owner Verification Results (M3b)
-- **Status:** Pending owner run of `scripts/windows/m3b-check.ps1` and visual review of updated character sheets + 30s `out.mp4`.

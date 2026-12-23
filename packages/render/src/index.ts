@@ -5,3 +5,4 @@ export const DEFAULT_VIDEO_FPS = 30;
 export * from "./types.ts";
 export * from "./ffmpeg-encode.ts";
 export * from "./playwright-engine.ts";
+export * from "./project-pipeline.ts";

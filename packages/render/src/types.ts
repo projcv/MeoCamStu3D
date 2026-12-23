@@ -114,6 +114,7 @@ export interface RenderVideoOptions {
   deterministicSampleFrame?: number | undefined;
   signal?: AbortSignal | undefined;
   onProgress?: ((progress: RenderProgress) => void) | undefined;
+  onChunkComplete?: ((chunkIndex: number, totalChunks: number) => void) | undefined;
   onLog?: ((message: string) => void) | undefined;
 }
 
