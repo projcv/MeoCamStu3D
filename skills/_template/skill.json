@@ -1,0 +1,10 @@
+{
+  "id": "_template",
+  "name": "Skill template (do not use for production)",
+  "version": "0.1.0",
+  "schemaVersion": 1,
+  "engine": "playwright",
+  "aspect": ["9:16"],
+  "needsVoice": true,
+  "duration": { "min": 15, "max": 90 }
+}

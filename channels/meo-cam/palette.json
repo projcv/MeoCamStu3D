@@ -1,0 +1,13 @@
+{
+  "_status": "PLACEHOLDER — baseline palette derived from channel accent (#F26B1D); owner can customize anytime",
+  "primary": "#F26B1D",
+  "secondary": "#1B1F27",
+  "background": "#FFF7F0",
+  "caption": {
+    "fontFamily": "Be Vietnam Pro",
+    "textColor": "#FFFFFF",
+    "strokeColor": "#1B1F27",
+    "highlightColor": "#FF8A45",
+    "maxLines": 2
+  }
+}

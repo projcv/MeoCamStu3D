@@ -1,0 +1,9 @@
+{
+  "id": "meo",
+  "displayName": "Méo Cam",
+  "role": "main",
+  "description": "Nhân vật chính của kênh Méo Cam Studio. Xuất hiện xuyên suốt trong các chủ đề giải thích, lịch sử, văn học, kể chuyện vui, cuộc sống đời thường và what if.",
+  "allowedAngles": ["front", "three-quarter-left", "three-quarter-right"],
+  "defaultVoice": "PLACEHOLDER_OWNER_LOCAL_VOICE",
+  "visualNotes": "PLACEHOLDER — chi tiết thiết kế ngoại hình sẽ chốt cùng chủ kênh trước/trong M3a."
+}

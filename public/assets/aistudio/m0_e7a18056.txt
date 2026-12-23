@@ -1,0 +1,418 @@
+============================================================
+Méo Cam Studio — M0 Windows Verification Report
+Timestamp : 2026-12-23 10:21:20 +07:00
+Repo Root : D:\99. New tool
+PSVersion : 5.1.26100.10248
+============================================================
+
+------------------------------------------------------------
+STEP: Setup: pnpm install
+CMD : pnpm install
+------------------------------------------------------------
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages are hard linked from the content-addressable store to the virtual store.
+  Content-addressable store is at: D:\.pnpm-store\v11
+  Virtual store is at:             node_modules/.pnpm
+Progress: resolved 157, reused 0, downloaded 43, added 30
+Progress: resolved 157, reused 0, downloaded 55, added 54
+Progress: resolved 157, reused 0, downloaded 75, added 55
+Downloading @rolldown/binding-win32-x64-msvc@1.5.1: 10.86 MB/10.86 MB, done
+Progress: resolved 157, reused 0, downloaded 83, added 82
+Progress: resolved 157, reused 0, downloaded 88, added 87
+Progress: resolved 157, reused 0, downloaded 91, added 90
+Progress: resolved 157, reused 0, downloaded 96, added 95
+Progress: resolved 157, reused 0, downloaded 97, added 96
+Progress: resolved 157, reused 0, downloaded 100, added 99
+Progress: resolved 157, reused 0, downloaded 101, added 100
+Downloading @typescript/typescript-win32-x64@7.1.2: 11.30 MB/11.30 MB, done
+Progress: resolved 157, reused 0, downloaded 112, added 112
+Progress: resolved 157, reused 0, downloaded 115, added 114
+Progress: resolved 157, reused 0, downloaded 127, added 123
+Progress: resolved 157, reused 0, downloaded 130, added 129
+Progress: resolved 157, reused 0, downloaded 131, added 130
+Progress: resolved 157, reused 0, downloaded 138, added 136
+Progress: resolved 157, reused 0, downloaded 157, added 137
+Progress: resolved 157, reused 0, downloaded 157, added 157, done
+Packages: +157 (100% downloaded)
+↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
+
+✓ Lockfile passes supply-chain policies
+✓ 1 dependency was built: esbuild@0.28.2
+· Lockfile is up to date, resolution step is skipped
+
+Done in 41.9s using pnpm v12.30.1
+
+------------------------------------------------------------
+STEP: Setup: Playwright Chromium
+CMD : pnpm exec playwright install chromium
+------------------------------------------------------------
+Downloading Chrome for Testing 161.0.8219.4 (playwright chromium v1260)[2m from https://cdn.playwright.dev/builds/cft/161.0.8219.4/win64/chrome-win64.zip[22m
+|                                                                                |   0% of 316.7 MiB
+|■■■■■■■■                                                                        |  10% of 316.7 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 316.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 316.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 316.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 316.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 316.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 316.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 316.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 316.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 316.7 MiB
+Chrome for Testing 161.0.8219.4 (playwright chromium v1260) downloaded to C:\Users\Nam\AppData\Local\ms-playwright\chromium-1260
+Downloading FFmpeg (playwright ffmpeg v1013)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-win64.zip[22m
+|                                                                                |   0% of 1.6 MiB
+|■■■■■■■■                                                                        |  10% of 1.6 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 1.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 1.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 1.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 1.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 1.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 1.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 1.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 1.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 1.6 MiB
+FFmpeg (playwright ffmpeg v1013) downloaded to C:\Users\Nam\AppData\Local\ms-playwright\ffmpeg-1013
+Downloading Chrome Headless Shell 161.0.8219.4 (playwright chromium-headless-shell v1260)[2m from https://cdn.playwright.dev/builds/cft/161.0.8219.4/win64/chrome-headless-shell-win64.zip[22m
+|                                                                                |   0% of 138.9 MiB
+|■■■■■■■■                                                                        |  10% of 138.9 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 138.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 138.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 138.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 138.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 138.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 138.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 138.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 138.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 138.9 MiB
+Chrome Headless Shell 161.0.8219.4 (playwright chromium-headless-shell v1260) downloaded to C:\Users\Nam\AppData\Local\ms-playwright\chromium_headless_shell-1260
+Downloading Winldd (playwright winldd v1007)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/winldd/1007/winldd-win64.zip[22m
+|■■■■■■■■                                                                        |  12% of 0.1 MiB
+|■■■■■■■■■■■■■■■■                                                                |  25% of 0.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  38% of 0.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  51% of 0.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 0.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  89% of 0.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 0.1 MiB
+Winldd (playwright winldd v1007) downloaded to C:\Users\Nam\AppData\Local\ms-playwright\winldd-1007
+
+------------------------------------------------------------
+STEP: Setup: workers/tts uv sync (Python 3.12)
+CMD : uv sync --python 3.12
+------------------------------------------------------------
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Resolved 83 packages in 2.70s
+Downloading tokenizers (1.8MiB)
+Downloading sea-g2p (26.3MiB)
+Downloading vieneu (2.5MiB)
+Downloading scipy (35.0MiB)
+Downloading onnxruntime (15.9MiB)
+Downloading scikit-learn (8.2MiB)
+Downloading pillow (6.9MiB)
+Downloading pygments (1.2MiB)
+Downloading hf-xet (4.0MiB)
+Downloading pandas (10.2MiB)
+Downloading numba (2.7MiB)
+Downloading llvmlite (39.9MiB)
+Downloading gradio (29.9MiB)
+Downloading pydantic-core (2.2MiB)
+ Downloaded pygments
+ Downloaded tokenizers
+ Downloaded pydantic-core
+ Downloaded vieneu
+ Downloaded hf-xet
+ Downloaded pillow
+ Downloaded numba
+ Downloaded scikit-learn
+ Downloaded onnxruntime
+ Downloaded pandas
+ Downloaded sea-g2p
+ Downloaded llvmlite
+ Downloaded scipy
+ Downloaded gradio
+Prepared 68 packages in 31.56s
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 81 packages in 14.59s
+ + annotated-doc==0.0.7
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + brotli==1.2.1
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + colorama==0.4.6
+ + decorator==5.3.2
+ + fastapi==0.168.4
+ + filelock==4.7.0
+ + flatbuffers==26.12.11
+ + fsspec==2026.9.0
+ + gradio==6.34.0
+ + gradio-client==2.7.2
+ + groovy==0.1.2
+ + h11==0.16.0
+ + hf-gradio==0.4.1
+ + hf-xet==1.8.2
+ + httpcore==1.0.9
+ + httpcore2==2.18.1
+ + httpx==0.29.0
+ + httpx2==2.18.1
+ + huggingface-hub==2.8.0
+ + idna==3.22
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kaldi-native-fbank==1.24.0
+ + lazy-loader==0.6
+ + librosa==1.0.1
+ + llvmlite==0.50.0
+ + markdown-it-py==4.4.0
+ + markupsafe==3.0.4
+ + mdurl==0.1.2
+ + meteorjson==3.13.0
+ + msgpack==1.2.4
+ + narwhals==2.31.0
+ + numba==0.68.1
+ + numpy==2.5.5
+ + onnxruntime==1.32.0
+ + opentelemetry-api==1.46.2
+ + packaging==26.4
+ + pandas==3.1.2
+ + pillow==13.0.0
+ + platformdirs==4.16.0
+ + pooch==1.9.0
+ + protobuf==7.37.1
+ + pycparser==3.12
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pydub==0.25.1
+ + pygments==2.21.1
+ + python-dateutil==4.0.0
+ + python-multipart==0.0.37
+ + pytz==2026.6
+ + pyyaml==6.0.5
+ + requests==2.34.2
+ + rich==15.0.0
+ + safehttpx==0.1.9
+ + scikit-learn==1.10.0
+ + scipy==1.18.1
+ + sea-g2p==0.13.0
+ + semantic-version==2.10.0
+ + shellingham==1.5.4
+ + soundfile==0.14.0
+ + soxr==1.2.0
+ + starlette==1.11.2
+ + threadpoolctl==3.8.0
+ + tokenizers==1.0.0
+ + tomlkit==0.14.0
+ + tqdm==4.70.2
+ + truststore==0.10.5
+ + typer==0.29.5
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + tzdata==2026.6
+ + urllib3==2.8.1
+ + uvicorn==0.58.0
+ + vieneu==3.7.1
+
+------------------------------------------------------------
+STEP: Setup: workers/asr uv sync (Python 3.12)
+CMD : uv sync --python 3.12
+------------------------------------------------------------
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Resolved 26 packages in 791ms
+Downloading faster-whisper (1.1MiB)
+Downloading ctranslate2 (22.5MiB)
+Downloading tokenizers (2.7MiB)
+Downloading av (28.7MiB)
+ Downloaded faster-whisper
+ Downloaded tokenizers
+ Downloaded ctranslate2
+ Downloaded av
+Prepared 4 packages in 2.51s
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 24 packages in 2.06s
+ + anyio==4.16.0
+ + av==19.1.0
+ + click==8.5.1
+ + colorama==0.4.6
+ + ctranslate2==4.9.4
+ + faster-whisper==1.2.1
+ + filelock==4.7.0
+ + flatbuffers==26.12.11
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.8.2
+ + httpcore2==2.18.1
+ + httpx2==2.18.1
+ + huggingface-hub==2.8.0
+ + idna==3.22
+ + numpy==2.5.5
+ + onnxruntime==1.32.0
+ + packaging==26.4
+ + protobuf==7.37.1
+ + pyyaml==6.0.5
+ + tokenizers==0.23.3
+ + tqdm==4.70.2
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+
+------------------------------------------------------------
+STEP: Check 1: pnpm studio:doctor
+CMD : pnpm studio:doctor
+------------------------------------------------------------
+$ tsx scripts/doctor.ts
+=== Méo Cam Studio — System Doctor ===
+Workspace : D:\99. New tool
+OS        : win32 10.0.26300 (x64)
+CPU       : 13th Gen Intel(R) Core(TM) i5-13420H (12 logical cores)
+RAM       : 0.82 GB free / 31.53 GB total
+Disk      : 56.51 GB free
+GPU       : Intel(R) UHD Graphics
+
+Checks:
+  [PASS] Node.js                  v25.0.0 (x64)
+  [FAIL] pnpm                     Not found in PATH
+         Fix: npm i -g pnpm@12.30.1
+  [PASS] uv                       uv 0.13.14 (4cfccfead 2026-12-10 x86_64-pc-windows-msvc)
+  [PASS] Python 3.12 (via uv)     C:\Users\Nam\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\python.exe
+  [PASS] FFmpeg                   ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+  [PASS] ffprobe                  ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers
+  [PASS] Playwright Chromium      C:\Users\Nam\AppData\Local\ms-playwright\chromium-1260\chrome-win64\chrome.exe
+  [PASS] Free disk space          56.51 GB free
+  [PASS] System RAM               0.82 GB free / 31.53 GB total
+  [PASS] Python worker (tts)      D:\99. New tool\workers\tts\.venv\Scripts\python.exe
+  [PASS] Python worker (asr)      D:\99. New tool\workers\asr\.venv\Scripts\python.exe
+  [PASS] Core manifests & docs    All 4 core files present
+
+Summary: 11 PASS, 0 WARN, 1 FAIL
+
+------------------------------------------------------------
+STEP: Check 2a: pnpm typecheck
+CMD : pnpm typecheck
+------------------------------------------------------------
+$ tsc --noEmit
+
+------------------------------------------------------------
+STEP: Check 2b: pnpm test
+CMD : pnpm test
+------------------------------------------------------------
+$ vitest run
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mD:/99. New tool[39m
+
+ [32m✓[39m packages/timeline/tests/timeline.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m scripts/lib/media-spike.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m scripts/lib/doctor-core.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 10:23:55
+[2m   Duration [22m 691ms[2m (transform 279ms, setup 0ms, import 406ms, tests 23ms, environment 1ms)[22m
+
+
+------------------------------------------------------------
+STEP: Check 3: VieNeu-TTS v3 Turbo spike
+CMD : uv run python spike.py --out D:\99. New tool\.tmp\m0-spike\tts-spike.wav --voices-out D:\99. New tool\.tmp\m0-spike\preset-voices.json
+------------------------------------------------------------
+[tts-worker] Loading VieNeu(mode='v3turbo')...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tts-worker] VieNeu loaded in 22.17s
+Traceback (most recent call last):
+  File "D:\99. New tool\workers\tts\spike.py", line 69, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\99. New tool\workers\tts\spike.py", line 38, in main
+    result = engine.synthesize(
+             ^^^^^^^^^^^^^^^^^^
+  File "D:\99. New tool\workers\tts\worker.py", line 167, in synthesize
+    audio = tts.infer(text=text, voice=voice_arg)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\99. New tool\workers\tts\.venv\Lib\site-packages\vieneu\v3turbo.py", line 539, in infer
+    all_wavs = self._infer_chunks(
+               ^^^^^^^^^^^^^^^^^^^
+  File "D:\99. New tool\workers\tts\.venv\Lib\site-packages\vieneu\v3turbo.py", line 480, in _infer_chunks
+    wavs: List[np.ndarray] = [_one(ph) for ph in phs]
+                              ^^^^^^^^
+  File "D:\99. New tool\workers\tts\.venv\Lib\site-packages\vieneu\v3turbo.py", line 473, in _one
+    return self.engine.infer(
+           ^^^^^^^^^^^^^^^^^^
+  File "D:\99. New tool\workers\tts\.venv\Lib\site-packages\vieneu\_v3_turbo_engine\onnx_runtime_lite.py", line 402, in infer
+    rows = self._build_rows(phonemes, ref_codes, style_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\99. New tool\workers\tts\.venv\Lib\site-packages\vieneu\_v3_turbo_engine\onnx_runtime_lite.py", line 291, in _build_rows
+    phone_ids = self.tokenizer.encode(phonemes, add_special_tokens=False).ids
+                ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'tokenizers.Tokenizer' object has no attribute 'encode'
+
+------------------------------------------------------------
+STEP: Check 5: Playwright WebGL capture spike (60 frames, 1080x1920)
+CMD : pnpm spike:webgl --frames 60 --out-dir D:\99. New tool\.tmp\m0-spike\frames
+------------------------------------------------------------
+$ tsx scripts/spikes/webgl-spike.ts --frames 60 --out-dir 'D:\99. New tool\.tmp\m0-spike\frames'
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+System.Management.Automation.RemoteException
+page.evaluate: TypeError: window.renderFrame is not a function
+    at eval (eval at evaluate (:377:30), <anonymous>:1:24)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at <anonymous> (D:\99. New tool\scripts\spikes\webgl-spike.ts:181:14) {
+  log: []
+}
+System.Management.Automation.RemoteException
+Node.js v25.0.0
+[ELIFECYCLE] Command failed with exit code 1.
+
+------------------------------------------------------------
+STEP: Check 6: FFmpeg encode + ffprobe verification
+CMD : pnpm spike:ffmpeg --out D:\99. New tool\.tmp\m0-spike\thư mục kiểm tra\out-spike.mp4
+------------------------------------------------------------
+$ tsx scripts/spikes/ffmpeg-spike.ts --out 'D:\99. New tool\.tmp\m0-spike\thư mục kiểm tra\out-spike.mp4'
+{
+  "ok": true,
+  "mode": "synthetic-testsrc",
+  "outputMp4": "D:\\99. New tool\\.tmp\\m0-spike\\thư mục kiểm tra\\out-spike.mp4",
+  "fileSizeBytes": 1735792,
+  "encodeElapsedSec": 1.173,
+  "qa": {
+    "ok": true,
+    "errors": [],
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "videoCodec": "h264",
+    "pixelFormat": "yuv420p",
+    "frameCount": 60,
+    "audioCodec": "aac",
+    "audioSampleRate": 48000,
+    "videoDurationSec": 2,
+    "audioDurationSec": 2,
+    "avDriftSec": 0
+  }
+}
+
+============================================================
+SUMMARY TABLE (PASS / FAIL / NOT RUN)
+============================================================
+Check                          | Status   | Note
+-------------------------------+----------+-----------------------------------------
+Setup: pnpm install            | PASS     | Workspace dependencies installed
+Setup: Playwright Chromium     | PASS     | Chromium binary ready
+Setup: workers/tts uv sync     | PASS     | workers/tts synced and uv.lock updated
+Setup: workers/asr uv sync     | PASS     | workers/asr synced and uv.lock updated
+1. studio:doctor               | FAIL     | Doctor reported one or more FAIL items (see log above)
+2. Typecheck & unit tests      | PASS     | tsc --noEmit and vitest passed
+3. VieNeu-TTS spike            | FAIL     | Exit code 1
+4. faster-whisper spike        | NOT RUN  | TTS WAV was not generated
+5. WebGL capture spike         | FAIL     | Exit code 1
+6. FFmpeg + ffprobe spike      | PASS     | MP4 saved: D:\99. New tool\.tmp\m0-spike\thư mục kiểm tra\out-spike.mp4
+------------------------------------------------------------
+Totals: PASS=6 | FAIL=3 | NOT RUN=1
+Report written to: D:\99. New tool\docs\reports\m0.txt

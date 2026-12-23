@@ -1,0 +1,366 @@
+============================================================
+Méo Cam Studio - M0 Windows Verification Report
+Timestamp : 2026-12-23 10:48:47 +07:00
+Repo Root : D:\99. New tool
+PSVersion : 5.1.26100.10248
+============================================================
+
+------------------------------------------------------------
+STEP: Setup: pnpm install
+CMD : pnpm install
+------------------------------------------------------------
+Already up to date
+Done in 117ms using pnpm v12.30.1
+
+------------------------------------------------------------
+STEP: Setup: Playwright Chromium
+CMD : pnpm exec playwright install chromium
+------------------------------------------------------------
+
+------------------------------------------------------------
+STEP: Setup: workers/tts uv sync (Python 3.12)
+CMD : uv sync --python 3.12
+------------------------------------------------------------
+Resolved 79 packages in 2ms
+Checked 78 packages in 8ms
+
+------------------------------------------------------------
+STEP: Setup: workers/asr uv sync (Python 3.12)
+CMD : uv sync --python 3.12
+------------------------------------------------------------
+Resolved 26 packages in 1.09s
+warning: `av==18.1.0` is yanked (reason: "Memory corruption (double free) when decoding audio with custom channel layouts. Upgrade to 18.1.1")
+Downloading av (26.3MiB)
+ Downloaded av
+Prepared 1 package in 1.80s
+Uninstalled 1 package in 25ms
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 1 package in 244ms
+ - av==19.1.0
+ + av==18.1.0
+
+------------------------------------------------------------
+STEP: Check 1: pnpm studio:doctor
+CMD : pnpm studio:doctor
+------------------------------------------------------------
+$ tsx scripts/doctor.ts
+=== Méo Cam Studio — System Doctor ===
+Workspace : D:\99. New tool
+OS        : win32 10.0.26300 (x64)
+CPU       : 13th Gen Intel(R) Core(TM) i5-13420H (12 logical cores)
+RAM       : 8.46 GB free / 31.53 GB total
+Disk      : 55.08 GB free
+GPU       : Intel(R) UHD Graphics
+
+Checks:
+  [PASS] Node.js                  v25.0.0 (x64)
+  [PASS] pnpm                     12.30.1
+  [PASS] uv                       uv 0.13.14 (4cfccfead 2026-12-10 x86_64-pc-windows-msvc)
+  [PASS] Python 3.12 (via uv)     C:\Users\Nam\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\python.exe
+  [PASS] FFmpeg                   ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+  [PASS] ffprobe                  ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers
+  [PASS] Playwright Chromium      C:\Users\Nam\AppData\Local\ms-playwright\chromium-1260\chrome-win64\chrome.exe
+  [PASS] Free disk space          55.08 GB free
+  [PASS] System RAM               8.46 GB free / 31.53 GB total
+  [PASS] Python worker (tts)      D:\99. New tool\workers\tts\.venv\Scripts\python.exe
+  [PASS] Python worker (asr)      D:\99. New tool\workers\asr\.venv\Scripts\python.exe
+  [PASS] Core manifests & docs    All 4 core files present
+
+Summary: 12 PASS, 0 WARN, 0 FAIL
+
+------------------------------------------------------------
+STEP: Check 2a: pnpm typecheck
+CMD : pnpm typecheck
+------------------------------------------------------------
+$ tsc --noEmit
+
+------------------------------------------------------------
+STEP: Check 2b: pnpm test
+CMD : pnpm test
+------------------------------------------------------------
+$ vitest run
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90mD:/99. New tool[39m
+
+ [31m❯[39m scripts/lib/windows-scripts.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 12[2mms[22m[39m
+[31m     [31m×[31m stores scripts/windows/m0-check.ps1 with UTF-8 BOM and ASCII-safe source so PS 5.1 never fails even if BOM is stripped[39m[32m 8[2mms[22m[39m
+     [32m✓[39m keeps .tmp.wav temp path in workers/tts/worker.py so soundfile recognizes WAV format[32m 1[2mms[22m[39m
+     [32m✓[39m pins tokenizers==0.22.2 in workers/tts and av==18.1.0 in workers/asr[32m 1[2mms[22m[39m
+ [32m✓[39m scripts/lib/webgl-assets.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m packages/timeline/tests/timeline.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m scripts/lib/media-spike.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m scripts/lib/doctor-core.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+System.Management.Automation.RemoteException
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+System.Management.Automation.RemoteException
+[41m[1m FAIL [22m[49m scripts/lib/windows-scripts.test.ts[2m > [22mWindows PowerShell 5.1 script encoding and Python worker pins (regression)[2m > [22mstores scripts/windows/m0-check.ps1 with UTF-8 BOM and ASCII-safe source so PS 5.1 never fails even if BOM is stripped
+[31m[1mAssertionError[22m: expected 60 to be 239 // Object.is equality[39m
+System.Management.Automation.RemoteException
+[32m- Expected[39m
+[31m+ Received[39m
+System.Management.Automation.RemoteException
+[32m- 239[39m
+[31m+ 60[39m
+System.Management.Automation.RemoteException
+[36m [2m❯[22m scripts/lib/windows-scripts.test.ts:[2m14:20[22m[39m
+    [90m 12|[39m     const ps1Path = path.join(repoRoot, "scripts", "windows", "m0-chec…
+    [90m 13|[39m     [35mconst[39m buf [33m=[39m fs[33m.[39m[34mreadFileSync[39m(ps1Path)[33m;[39m
+    [90m 14|[39m     [34mexpect[39m(buf[[34m0[39m])[33m.[39m[34mtoBe[39m([34m0xef[39m)[33m;[39m
+    [90m   |[39m                    [31m^[39m
+    [90m 15|[39m     [34mexpect[39m(buf[[34m1[39m])[33m.[39m[34mtoBe[39m([34m0xbb[39m)[33m;[39m
+    [90m 16|[39m     [34mexpect[39m(buf[[34m2[39m])[33m.[39m[34mtoBe[39m([34m0xbf[39m)[33m;[39m
+System.Management.Automation.RemoteException
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+System.Management.Automation.RemoteException
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m15 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 10:48:54
+[2m   Duration [22m 352ms[2m (transform 245ms, setup 0ms, import 353ms, tests 34ms, environment 1ms)[22m
+
+[ELIFECYCLE] Test failed. See above for more details.
+
+------------------------------------------------------------
+STEP: Check 2c: Python TTS worker unit tests
+CMD : uv run python -m unittest test_worker.py
+------------------------------------------------------------
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+System.Management.Automation.RemoteException
+OK
+
+------------------------------------------------------------
+STEP: Check 3: VieNeu-TTS v3 Turbo spike
+CMD : uv run python spike.py --out D:\99. New tool\.tmp\m0-spike\tts-spike.wav --voices-out D:\99. New tool\.tmp\m0-spike\preset-voices.json
+------------------------------------------------------------
+[tts-worker] Loading VieNeu(mode='v3turbo')...
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tts-worker] VieNeu loaded in 9.32s
+{
+  "ok": true,
+  "mode": "v3turbo",
+  "presetVoiceCount": 23,
+  "presetVoicesSample": [
+    {
+      "id": "Minh Đức",
+      "description": "Minh Đức — Nam · Bắc · Phong cách tin tức"
+    },
+    {
+      "id": "Phạm Tuyên",
+      "description": "Phạm Tuyên — Nam · Bắc · Phong cách tự nhiên"
+    },
+    {
+      "id": "Thái Sơn",
+      "description": "Thái Sơn — Nam · Nam · Phong cách kể chuyện"
+    },
+    {
+      "id": "Xuân Vĩnh",
+      "description": "Xuân Vĩnh — Nam · Bắc · Phong cách tự nhiên"
+    },
+    {
+      "id": "Thanh Bình",
+      "description": "Thanh Bình — Nam · Bắc · Phong cách kể chuyện"
+    },
+    {
+      "id": "Trúc Ly",
+      "description": "Trúc Ly — Nữ · Bắc · Phong cách tự nhiên"
+    },
+    {
+      "id": "Ngọc Linh",
+      "description": "Ngọc Linh — Nữ · Bắc · Phong cách kể chuyện"
+    },
+    {
+      "id": "Đoan Trang",
+      "description": "Đoan Trang — Nữ · Bắc · Phong cách tự nhiên"
+    },
+    {
+      "id": "Mai Anh",
+      "description": "Mai Anh — Nữ · Bắc · Phong cách tin tức"
+    },
+    {
+      "id": "Thục Đoan",
+      "description": "Thục Đoan — Nữ · Nam · Phong cách kể chuyện"
+    }
+  ],
+  "selectedVoice": "Minh Đức",
+  "outputWav": "D:\\99. New tool\\.tmp\\m0-spike\\tts-spike.wav",
+  "voicesJson": "D:\\99. New tool\\.tmp\\m0-spike\\preset-voices.json",
+  "elapsedSec": 2.6891,
+  "durationSec": 4.16,
+  "realTimeFactor": 0.6464,
+  "metrics": {
+    "durationSec": 4.16,
+    "sampleRate": 48000,
+    "channels": 1,
+    "sampleWidth": 2,
+    "rms": 0.101339,
+    "peak": 0.502243,
+    "isSilent": false,
+    "isClipped": false
+  }
+}
+
+------------------------------------------------------------
+STEP: Check 4: faster-whisper word timestamps spike
+CMD : uv run python spike.py --audio D:\99. New tool\.tmp\m0-spike\tts-spike.wav --out D:\99. New tool\.tmp\m0-spike\asr-words.json --model medium --download-root D:\99. New tool\models\faster-whisper
+------------------------------------------------------------
+[asr-worker] Loading faster-whisper model='medium' device='cpu' compute_type='int8'...
+[asr-worker] faster-whisper loaded in 7.61s
+{
+  "ok": true,
+  "model": "medium",
+  "computeType": "int8",
+  "audioPath": "D:\\99. New tool\\.tmp\\m0-spike\\tts-spike.wav",
+  "outputJson": "D:\\99. New tool\\.tmp\\m0-spike\\asr-words.json",
+  "durationSec": 4.16,
+  "loadElapsedSec": 7.6062,
+  "transcribeElapsedSec": 6.9489,
+  "wordCount": 13,
+  "wordsPreview": [
+    {
+      "word": "Xin",
+      "start": 0.0,
+      "end": 0.36,
+      "probability": 0.9895
+    },
+    {
+      "word": "chào,",
+      "start": 0.36,
+      "end": 0.8,
+      "probability": 0.9965
+    },
+    {
+      "word": "đây",
+      "start": 1.1,
+      "end": 1.22,
+      "probability": 0.9882
+    },
+    {
+      "word": "là",
+      "start": 1.22,
+      "end": 1.4,
+      "probability": 0.9988
+    },
+    {
+      "word": "bài",
+      "start": 1.4,
+      "end": 1.6,
+      "probability": 0.9921
+    },
+    {
+      "word": "kiểm",
+      "start": 1.6,
+      "end": 1.88,
+      "probability": 0.9804
+    },
+    {
+      "word": "tra",
+      "start": 1.88,
+      "end": 2.06,
+      "probability": 0.9942
+    },
+    {
+      "word": "giọng",
+      "start": 2.06,
+      "end": 2.24,
+      "probability": 0.856
+    },
+    {
+      "word": "đọc",
+      "start": 2.24,
+      "end": 2.5,
+      "probability": 0.9638
+    },
+    {
+      "word": "của",
+      "start": 2.5,
+      "end": 2.74,
+      "probability": 0.9869
+    },
+    {
+      "word": "Méo",
+      "start": 2.74,
+      "end": 3.02,
+      "probability": 0.6311
+    },
+    {
+      "word": "Cam",
+      "start": 3.02,
+      "end": 3.38,
+      "probability": 0.2297
+    }
+  ]
+}
+
+------------------------------------------------------------
+STEP: Check 5: Playwright WebGL capture spike (60 frames, 1080x1920)
+CMD : pnpm spike:webgl --frames 60 --out-dir D:\99. New tool\.tmp\m0-spike\frames
+------------------------------------------------------------
+$ tsx scripts/spikes/webgl-spike.ts --frames 60 --out-dir 'D:\99. New tool\.tmp\m0-spike\frames'
+{
+  "ok": true,
+  "frameCount": 60,
+  "resolution": "1080x1920",
+  "glVendor": "Google Inc. (Intel)",
+  "glRenderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "usesHardwareGpu": true,
+  "pureRenderFps": 563.07,
+  "captureFps": 15.87,
+  "totalCaptureSec": 3.78,
+  "deterministicFrameCheck": {
+    "frame": 15,
+    "match": true,
+    "sha256": "c9e30079ed12140f183e198e6a67079439f7d374c67934a795c62ee9fa2cbdf0"
+  },
+  "outDir": "D:\\99. New tool\\.tmp\\m0-spike\\frames"
+}
+
+------------------------------------------------------------
+STEP: Check 6: FFmpeg encode + ffprobe verification
+CMD : pnpm spike:ffmpeg --out D:\99. New tool\.tmp\m0-spike\thư mục kiểm tra\out-spike.mp4 --frames-dir D:\99. New tool\.tmp\m0-spike\frames --audio D:\99. New tool\.tmp\m0-spike\tts-spike.wav
+------------------------------------------------------------
+$ tsx scripts/spikes/ffmpeg-spike.ts --out 'D:\99. New tool\.tmp\m0-spike\thư mục kiểm tra\out-spike.mp4' --frames-dir 'D:\99. New tool\.tmp\m0-spike\frames' --audio 'D:\99. New tool\.tmp\m0-spike\tts-spike.wav'
+{
+  "ok": true,
+  "mode": "captured-frames-and-audio",
+  "outputMp4": "D:\\99. New tool\\.tmp\\m0-spike\\thư mục kiểm tra\\out-spike.mp4",
+  "fileSizeBytes": 269891,
+  "encodeElapsedSec": 1.824,
+  "qa": {
+    "ok": true,
+    "errors": [],
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "videoCodec": "h264",
+    "pixelFormat": "yuv420p",
+    "frameCount": 124,
+    "audioCodec": "aac",
+    "audioSampleRate": 48000,
+    "videoDurationSec": 4.133333,
+    "audioDurationSec": 4.16,
+    "avDriftSec": 0.0267
+  }
+}
+
+============================================================
+SUMMARY TABLE (PASS / FAIL / NOT RUN)
+============================================================
+Check                          | Status   | Note
+-------------------------------+----------+-----------------------------------------
+Setup: pnpm install            | PASS     | Workspace dependencies installed
+Setup: Playwright Chromium     | PASS     | Chromium binary ready
+Setup: workers/tts uv sync     | PASS     | workers/tts synced and uv.lock updated
+Setup: workers/asr uv sync     | PASS     | workers/asr synced and uv.lock updated
+1. studio:doctor               | PASS     | All doctor checks passed
+2. Typecheck & unit tests      | FAIL     | typecheck=0, test=1, pyTest=True
+3. VieNeu-TTS spike            | PASS     | WAV saved: D:\99. New tool\.tmp\m0-spike\tts-spike.wav
+4. faster-whisper spike        | PASS     | Words JSON saved: D:\99. New tool\.tmp\m0-spike\asr-words.json
+5. WebGL capture spike         | PASS     | 60 frames captured and deterministic check passed
+6. FFmpeg + ffprobe spike      | PASS     | MP4 saved: D:\99. New tool\.tmp\m0-spike\thư mục kiểm tra\out-spike.mp4
+------------------------------------------------------------
+Totals: PASS=9 | FAIL=1 | NOT RUN=0
+Report written to: D:\99. New tool\docs\reports\m0.txt

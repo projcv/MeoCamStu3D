@@ -1,0 +1,44 @@
+{
+  "scenes": {
+    "bedroom": "Phòng ngủ ấm áp với giường, cửa sổ nắng sớm và bàn học",
+    "street": "Con phố ban ngày với vỉa hè, hàng cây xanh và nhà cửa"
+  },
+  "cameras": {
+    "wide": "Toàn cảnh thấy rõ bối cảnh và vị trí nhân vật",
+    "medium": "Trung cảnh từ hông trở lên, phù hợp khi nói chuyện",
+    "closeup": "Cận cảnh gương mặt nhấn mạnh biểu cảm"
+  },
+  "cameraAngles": {
+    "wide": "front",
+    "medium": "three-quarter-left",
+    "closeup": "front"
+  },
+  "slots": {
+    "left": "Vị trí bên trái khung hình",
+    "center": "Vị trí giữa khung hình",
+    "right": "Vị trí bên phải khung hình"
+  },
+  "actors": {
+    "meo": "Méo Cam — nhân vật chính của kênh Méo Cam Studio"
+  },
+  "actions": {
+    "idle": "Đứng tự nhiên, cử động nhẹ",
+    "talk": "Nói chuyện, tay ra hiệu nhẹ",
+    "sleep": "Nằm ngủ trên giường",
+    "jump": "Nhảy bật dậy giật mình",
+    "run": "Chạy nhanh về phía trước",
+    "wave": "Vẫy tay chào khán giả"
+  },
+  "emotions": {
+    "calm": "Bình tĩnh, thư giãn",
+    "happy": "Vui vẻ, tươi cười",
+    "surprised": "Ngạc nhiên, mở to mắt",
+    "scared": "Hoảng hốt, lo lắng",
+    "thinking": "Suy tư, tò mò"
+  },
+  "sfx": {
+    "alarm": "Tiếng đồng hồ báo thức reo dồn dập",
+    "pop": "Tiếng bật nhẹ khi xuất hiện chi tiết hoặc chuyển ý",
+    "whoosh": "Tiếng gió vút khi chuyển cảnh nhanh"
+  }
+}

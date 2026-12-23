@@ -1,0 +1,9 @@
+[project]
+name = "meocam-asr-worker"
+version = "0.1.0"
+description = "Local faster-whisper word-timestamp alignment worker for Méo Cam Studio"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "faster-whisper==1.2.1",
+  "av==18.1.1",
+]

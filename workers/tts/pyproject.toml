@@ -1,0 +1,9 @@
+[project]
+name = "meocam-tts-worker"
+version = "0.1.0"
+description = "Local VieNeu-TTS v3 Turbo worker for Méo Cam Studio"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "vieneu==3.7.1",
+  "tokenizers==0.22.2",
+]

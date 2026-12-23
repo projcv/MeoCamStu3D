@@ -1,0 +1,47 @@
+# Environment variables (optional, gitignored)
+.env
+.env.local
+.env.*.local
+
+# Node / pnpm
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Project outputs, media, models, voices (Rule 0.7: never commit)
+projects/*
+!projects/.gitkeep
+voices/*
+!voices/.gitkeep
+models/*
+!models/.gitkeep
+*.mp4
+*.wav
+*.onnx
+*.bin
+*.pt
+*.safetensors
+
+# Temporary spike & test outputs
+.tmp/
+tmp/
+coverage/
+playwright-report/
+test-results/
+
+# Local verification reports (keep folder via .gitkeep)
+docs/reports/*.txt
+!docs/reports/.gitkeep
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

@@ -1,0 +1,18 @@
+{
+  "id": "meo-cam",
+  "name": "Méo Cam Studio",
+  "language": "vi",
+  "defaultSkill": "cartoon-3d",
+  "aspect": "9:16",
+  "duration": {
+    "min": 15,
+    "max": 90,
+    "typical": null,
+    "_typicalNote": "PLACEHOLDER — owner has not specified typical video length yet"
+  },
+  "voices": {
+    "meo": "PLACEHOLDER_OWNER_LOCAL_VOICE",
+    "narrator": "PLACEHOLDER_OWNER_LOCAL_VOICE"
+  },
+  "_voicesNote": "PLACEHOLDER — owner already has local voice files on Windows and will integrate after download"
+}
